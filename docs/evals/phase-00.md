@@ -11,7 +11,7 @@
 | **X3** Stop a photo from disappearing | Not tested | Needs people |
 | **X4** Who can see this post? | Not tested | Needs people |
 | **X5** What happens to it tomorrow? | Not tested | Needs people |
-| Your approval at both widths | Waiting | |
+| Your approval at both widths | Pass | Approved on 20 December 2026 |
 
 ## Checked automatically
 - The journey works: join, answer, unlock, wave, keep, and the next day.
@@ -28,4 +28,4 @@ Stay quiet and watch. Give them one task at a time:
 3. "Who can see this post?"
 4. "What happens to this post tomorrow?"
 
-**Decision:** waiting for you
+**Decision:** sketches approved, continue to Phase 1. X2 to X5 are still not tested with friends; they come back as X2 to X5 in Phases 5 and 6

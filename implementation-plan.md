@@ -1,6 +1,6 @@
 # Ceao: implementation plan
 
-**Status:** Phase 0 is sketched and waiting for your approval; no app code has been written yet
+**Status:** the Phase 0 sketches are approved, though friends haven't tried them yet; no app code has been written yet
 **Date:** 20 December 2026
 **Based on:** [problem-statement.md](problem-statement.md) and [architecture.md](architecture.md)
 **Covers:** what to build, in which order, and how we know each part works
