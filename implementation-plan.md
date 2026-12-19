@@ -1,6 +1,6 @@
 # Ceao: implementation plan
 
-**Status:** draft for review; no code has been written yet
+**Status:** the Phase 0 sketches are approved, though friends haven't tried them yet; no app code has been written yet
 **Date:** 20 December 2026
 **Based on:** [problem-statement.md](problem-statement.md) and [architecture.md](architecture.md)
 **Covers:** what to build, in which order, and how we know each part works
@@ -100,14 +100,16 @@ flowchart TB
 **Goal:** agree what Ceao looks like before building, because changing a sketch is quick.
 
 **Make**
-- [ ] Joining a circle from an invite link
-- [ ] Today's question, locked and unlocked
-- [ ] Sharing a post and choosing circles
-- [ ] The group album
-- [ ] A profile
-- [ ] Circle settings and members
-- [ ] Empty, loading and error versions of each screen
-- [ ] The wording used on buttons and messages
+- [x] Joining a circle from an invite link
+- [x] Today's question, locked and unlocked
+- [x] Sharing a post and choosing circles
+- [x] The group album
+- [x] A profile
+- [x] Circle settings and members
+- [x] Empty, loading and error versions of each screen
+- [x] The wording used on buttons and messages
+
+**Sketches:** open [sketches/index.html](sketches/index.html) in a browser. Results are in [docs/evals/phase-00.md](docs/evals/phase-00.md).
 
 **Done when**
 - You have clicked through the main journey: join, answer, unlock, wave, keep.
