@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ceao sketches</title>
+<meta name="claude:search" content="Clickable sketches of Ceao, a small private social app for close friends. Join a circle, answer a daily question to unlock friends' answers, wave at posts to keep them, and browse the group album, at phone or computer width. An app prototype with invented people and data.">
+<!-- Phase 0 sketch. Pretend data only: nothing is saved or sent anywhere. Add ?try or #try to the address to hide the sketch tools. -->
+<style>
+:root{
+  --bg:#e6eeff; --card:#fff; --ink:#1a1f4d; --soft:#555b85; --line:#c9d4f2;
+  --main:#2b45e0; --sun:#ffca3a; --coral:#c9372c; --leaf:#17694a; --leafbg:#d9f2e5; --tint:#f2f5ff;
+  --r:22px;
+  --font:ui-rounded,"SF Pro Rounded","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:1rem/1.5 var(--font);color:var(--ink);background:#cfd8ee;display:flex;min-height:100dvh}
+h1,h2,h3,p,ul{margin:0}
+ul{padding:0;list-style:none}
+h1{font-size:1.6rem;line-height:1.2;letter-spacing:-.02em;text-wrap:balance}
+h1:focus{outline:none}
+h2{font-size:1.1rem;line-height:1.3}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+.soft{color:var(--soft)} .small{font-size:.875rem} .stack{display:grid;gap:14px;align-content:start;min-width:0}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap} .grow{flex:1;min-width:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Sketch tools, outside the app */
+#tools{width:270px;flex:none;background:#1a1f4d;color:#fff;padding:20px;overflow:auto;height:100dvh;position:sticky;top:0}
+#tools label{display:grid;gap:4px;font-size:.875rem;margin-top:14px}
+#tools select,#tools button{min-height:44px;width:100%;border-radius:10px;padding:0 12px;background:#fff;color:var(--ink);border:0;text-align:left}
+#tools button{margin-top:8px;font-weight:600}
+#tools p{font-size:.875rem;color:#cdd3f5;margin-top:10px}
+#tools summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
+#stage{position:relative;flex:1;min-width:0;display:grid;place-items:center;padding:20px}
+#app{container-type:inline-size;background:var(--bg);width:100%;height:calc(100dvh - 40px);border-radius:28px;overflow:hidden;position:relative}
+#app.phone{max-width:390px;max-height:844px;box-shadow:0 0 0 10px #1a1f4d}
+
+/* App */
+.shell{height:100%;display:grid;grid-template-rows:auto 1fr auto}
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px}
+.circlebtn{min-height:44px;font-weight:700;font-size:1.1rem;display:flex;align-items:center;gap:8px;padding:0;text-align:left;overflow-wrap:anywhere}
+main{scrollbar-width:thin;overflow-wrap:anywhere;overflow:auto;padding:8px 16px 28px;min-width:0}
+.page{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;max-width:1000px;margin:auto}
+nav{display:flex;justify-content:space-around;background:var(--card);padding:6px 4px}
+nav button{min-width:58px;min-height:52px;border-radius:16px;font-size:.8rem;font-weight:600;display:grid;justify-items:center;align-content:center;gap:2px;color:var(--soft)}
+nav svg{width:24px;height:24px}
+nav [aria-current]{color:var(--main);background:var(--bg)}
+.card{background:var(--card);border-radius:var(--r);padding:16px}
+.btn{min-height:48px;padding:10px 20px;border-radius:16px;background:var(--main);color:#fff;font-weight:700}
+.btn:hover{background:#1f36bd}
+.btn:disabled{background:#d5daea;color:#555b85;cursor:not-allowed}
+.btn.alt{background:var(--bg);color:var(--ink)} .btn.alt:hover{background:#d4e0ff}
+.btn.danger{background:var(--coral);color:#fff}
+.link{min-height:44px;min-width:44px;font-weight:600;color:var(--main);padding:0 4px;text-decoration:underline;text-underline-offset:3px;text-align:left}
+.link.red{color:var(--coral)}
+.field{display:grid;gap:6px;font-weight:600}
+input:not([type=checkbox]),textarea,.field select{width:100%;min-height:48px;border:2px solid var(--line);border-radius:14px;padding:10px 14px;background:#fff;font-weight:400}
+textarea{min-height:92px;resize:vertical}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--main);flex:none;margin:0}
+.check{display:flex;gap:12px;align-items:center;min-height:48px;cursor:pointer}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;flex:none;color:#1a1f4d}
+.av.big{width:84px;height:84px;font-size:2rem}
+.avs{display:flex} .avs .av{margin-right:-8px;box-shadow:0 0 0 3px var(--sun)}
+
+/* The question is the loudest thing in the app */
+.question{background:var(--sun);border-radius:30px 30px 30px 6px;padding:22px 20px;display:grid;gap:14px}
+.question h1{font-size:clamp(1.7rem,8cqi,2.7rem);line-height:1.08}
+.question textarea{border-color:#1a1f4d}
+.question .small{color:#453a06}
+.locked{border:2px dashed #8d97c4;border-radius:var(--r);padding:18px 16px;display:flex;gap:12px;align-items:center}
+.lock{margin-left:auto;font-size:1.3rem}
+
+.post{display:grid;gap:12px;overflow-wrap:anywhere}
+.post .text{font-size:1.1rem}
+.pic{border-radius:16px;width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+/* Time left: the bar empties as goodbye gets closer */
+.bar{height:8px;border-radius:9px;background:var(--bg);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--main);border-radius:9px}
+.kept{background:var(--leafbg);color:var(--leaf);font-weight:700;border-radius:12px;padding:8px 12px}
+.wave{min-height:48px;padding:6px 16px;border-radius:16px;background:var(--bg);font-weight:700;display:flex;gap:8px;align-items:center}
+.wave:hover{background:#d4e0ff}
+.wave[aria-pressed=true]{background:var(--sun)}
+.wave span{font-size:1.4rem;display:inline-block;transform-origin:70% 80%}
+.comments{border-top:2px solid var(--bg);padding-top:12px;display:grid;gap:8px}
+.choice{display:flex;gap:12px;align-items:center;min-height:64px;padding:10px 14px;border:2px solid var(--line);border-radius:16px;cursor:pointer;background:#fff}
+.choice:has(:checked){border-color:var(--main);background:var(--tint)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px}
+.tile{border-radius:18px;overflow:hidden;aspect-ratio:1;padding:0;background:var(--card);text-align:left;position:relative;display:grid;align-content:start}
+.tile .pic{height:100%;border-radius:0}
+.tile p{padding:14px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.tile b{position:absolute;left:8px;bottom:8px;background:#fff;border-radius:9px;padding:2px 8px;font-size:.8rem}
+.list>li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:2px solid var(--bg);flex-wrap:wrap} .list>li:last-child{border:0}
+.msg{display:grid;gap:12px;justify-items:start;padding:34px 22px;background:var(--card);border-radius:var(--r)}
+.msg .hand{font-size:2.6rem;line-height:1}
+.sk{background:#d3ddf7;border-radius:var(--r);height:120px;animation:pulse 1.4s infinite alternate}
+.welcome{max-width:440px;margin:auto;display:grid;gap:18px;padding:24px 0}
+.logo{font-weight:800;font-size:1.5rem;letter-spacing:-.04em;color:var(--main)}
+.turn{background:var(--ink);color:#fff;border-radius:var(--r);padding:18px;display:grid;gap:10px;justify-items:start}
+table{border-collapse:collapse;width:100%} td,th{text-align:left;padding:10px 8px;border-bottom:2px solid var(--bg);vertical-align:top}
+
+#toast{position:absolute;width:max-content;left:50%;translate:-50% 0;bottom:104px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:600;max-width:min(340px,90vw);z-index:5}
+#toast:empty{display:none}
+dialog{border:0;border-radius:24px;padding:22px;width:min(400px,92vw);max-height:88dvh;overflow:auto;color:var(--ink);font-family:var(--font)}
+dialog::backdrop{background:#1a1f4d99}
+
+@container (min-width:760px){
+  .shell.in{grid-template-columns:200px 1fr;grid-template-rows:auto 1fr}
+  .in .top{grid-column:1/-1;background:var(--card);padding:10px 24px}
+  .in nav{grid-row:2;flex-direction:column;justify-content:flex-start;gap:6px;padding:16px 12px}
+  .in nav button{display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:0 16px;font-size:1rem;width:100%}
+  .in main{grid-row:2;grid-column:2;padding:24px 32px}
+  .two{grid-template-columns:minmax(0,1fr) 270px;align-items:start}
+  .share{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  .share h1{grid-column:1/-1}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+}
+@media (max-width:760px){
+  body{display:block;background:var(--bg)}
+  #tools{width:auto;height:auto;position:static;padding:4px 16px}
+  #tools[open]{padding-bottom:16px}
+  #stage{padding:0;display:block}
+  #toast{position:fixed}
+  #app,#app.phone{max-width:none;max-height:none;height:calc(100dvh - 52px);border-radius:0;box-shadow:none}
+  .try #app{height:100dvh}
+  .sizer{display:none!important}
+}
+@keyframes pulse{to{opacity:.5}}
+@keyframes hello{25%{rotate:20deg}50%{rotate:-14deg}75%{rotate:16deg}}
+@keyframes open{from{opacity:0;transform:translateY(14px)}}
+.hello{animation:hello .7s}
+.fresh{animation:open .4s backwards}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<details id="tools" open>
+  <summary>Sketch tools</summary>
+  <p>Not part of Ceao. Use these to jump around.</p>
+  <label>Screen<select id="t-screen"></select></label>
+  <label>Version of this screen<select id="t-state"></select></label>
+  <label>You are<select id="t-mode"><option value="new">New in the circle</option><option value="member">A member for months</option><option value="admin">The circle's admin</option></select></label>
+  <label class="sizer">Width<select id="t-size"><option value="phone">Phone</option><option value="wide">Computer</option></select></label>
+  <button data-a="tomorrow">Skip to tomorrow</button>
+  <button data-a="restart">Start again</button>
+  <p>Everything is invented. Nothing you type or choose leaves this page.</p>
+</details>
+<div id="stage"><div id="app" class="phone"></div><div id="toast" role="status"></div></div>
+<dialog id="dlg" aria-labelledby="dlg-h"></dialog>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const people={maya:['Maya','#ffb3a7'],jo:['Jo','#a9e5c8'],sam:['Sam','#c8c3ff'],priya:['Priya','#ffd97a'],ana:['Ana','#9fdcf5'],tom:['Tom','#f7bde0'],me:['Sasha','#b9c8ff']};
+const bios={maya:'Will swap soup for gossip.',me:'New here. Says hi.',jo:'Mostly outside.',sam:'Bread person.',priya:'Always on a train.',ana:'Plant parent.',tom:'Has the spare keys.'};
+const bank=['What made you laugh today?','What’s the best thing you ate this week?','What song has been stuck in your head?'];
+
+/* Wording for every special version of a screen. The Wording page reads this too. */
+const MSG={
+ invite:{expired:['This invite has run out','Ask your friend to send a new one.'],full:['This circle is full','A circle holds 15 people. Your invite will still work if a place opens up.'],error:['We couldn’t open your invite','Check your connection, then try again.','Try again']},
+ today:{empty:['You’re the first one here','Answer now, and you’ll see your friends’ answers as they arrive.'],late:['That question closed at midnight','Your answer is safe. You can still share it as an ordinary post.','Share as a post'],offline:['You’re offline','Your draft is saved on this device. Share it when you’re back online.'],error:['Today’s question didn’t load','Check your connection, then try again.','Try again']},
+ posts:{empty:['Nothing here right now','Posts say ciao after a day. Share something small to start again.','Share something'],error:['The posts didn’t load','Check your connection, then try again.','Try again']},
+ share:{empty:['You’re not in a circle yet','Posts always go to a circle. Open an invite from a friend to join one.'],loading:['Sharing…','Keep this page open for a moment.'],error:['Your post wasn’t shared','Nothing was lost. Your text and photo are still here.','Try again']},
+ album:{empty:['Your album starts here','When enough friends wave at a post, it’s kept here for the circle.','See today’s answers'],error:['The album didn’t load','Your kept posts are safe. Check your connection, then try again.','Try again']},
+ profile:{empty:['No kept posts yet','Posts your friends keep will show up here.'],error:['This profile didn’t load','Check your connection, then try again.','Try again']},
+ settings:{empty:['It’s just you so far','Invite a friend. Posts can only be kept when someone else is here to wave.','Copy invite link'],error:['The circle’s settings didn’t load','Nothing was changed. Check your connection, then try again.','Try again']}
+};
+const NAMES={invite:'Join a circle',today:'Today’s question',posts:'Posts',share:'Share',album:'Group album',profile:'Profile',settings:'Circle and members',pick:'Choose a question',wording:'All wording'};
+const VERSIONS={ok:'Normal',empty:'Empty',loading:'Loading',error:'Error',expired:'Invite expired',full:'Circle full',late:'Answered after midnight',offline:'Offline'};
+
+let S,D,nid=1;
+const P=(by,text,o={})=>({id:nid++,by,text,left:1380,waves:[],kept:false,comments:[],...o});
+function seed(mode='new',joined=mode!=='new'){
+  const fresh=mode==='new';
+  S={r:joined?'today':'invite',st:'ok',mode,cur:'lunch',day:1,step:1,who:'me',draft:'',photo:null,desc:'',pt:'',aud:['lunch'],comm:{},open:{},ids:0,paused:false,invite:true,picked:'',adult:false};
+  D={lunch:{name:'Sunday Lunch',members:['maya','jo','sam','priya','me'],admins:[mode==='admin'?'me':'maya'],streak:6,q:'What’s the oldest thing within arm’s reach?',asker:'Sam',zone:'London',
+    answers:[P('maya','My gran’s sewing tin. It still smells of peppermints.',{photo:'tin',desc:'A round blue tin on a table',waves:['jo'],left:1410}),P('jo','A tea towel from 1994. It has seen things.',{left:1395})],
+    posts:[P('sam','Found the good bakery. Telling nobody but you.',{photo:'bakery',desc:'A small bakery with a striped awning',waves:['priya'],left:fresh?1425:190}),P('priya','Train delayed, made a friend.',{left:fresh?1400:860})],
+    album:fresh?[]:[P('priya','We made it to the top. Barely.',{photo:'hill',desc:'Green hills under a yellow sun',month:'December'}),P('jo','Best thing I ate this week: Maya’s burnt toast, out of loyalty.',{month:'December'}),P('maya','Sea was freezing. Ten out of ten.',{photo:'sea',desc:'A blue sea with a small boat',month:'November'}),P('me','My desk lamp is older than my degree.',{month:'November'})]}};
+  for(const a of D.lunch.album){a.kept=true;a.waves=['sam','maya','jo'].filter(x=>x!==a.by).slice(0,2)}
+  if(!fresh)D.flat={name:'Flat 4B',members:['ana','tom','me'],admins:['ana'],streak:2,q:'What sound means “home” to you?',asker:'Ceao',zone:'London',answers:[P('ana','The kettle clicking off.')],posts:[],album:[]};
+}
+const C=()=>D[S.cur], nm=p=>p==='me'?people.me[0]:people[p][0], need=c=>Math.max(1,Math.ceil((c.members.length-1)/3));
+const mine=()=>C().answers.find(a=>a.by==='me'), admin=()=>C().admins.includes('me');
+const all=()=>Object.values(D).flatMap(c=>[...c.answers,...c.posts,...c.album]), find=id=>all().find(p=>p.id===+id), home=p=>Object.values(D).find(c=>[...c.answers,...c.posts,...c.album].includes(p));
+const av=(p,k='')=>`<span class="av ${k}" style="background:${people[p][1]}" aria-hidden="true">${esc(nm(p)[0]||'?')}</span>`;
+const btn=(a,t,k='btn',i='',x='')=>`<button class="${k}" data-a="${a}" data-i="${i}" ${x}>${t}</button>`;
+const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+const hrs=m=>m>=60?`${Math.floor(m/60)} hours`:`${m} minutes`;
+
+const scenes={
+ tin:'<rect width="400" height="300" fill="#ffe3b8"/><rect y="215" width="400" height="85" fill="#b9714a"/><rect x="105" y="125" width="190" height="105" rx="14" fill="#2b5fa8"/><ellipse cx="200" cy="125" rx="95" ry="26" fill="#4a86d8"/><circle cx="200" cy="180" r="27" fill="#ffe08a"/><circle cx="192" cy="174" r="4"/><circle cx="208" cy="174" r="4"/><circle cx="192" cy="188" r="4"/><circle cx="208" cy="188" r="4"/>',
+ bakery:'<rect width="400" height="300" fill="#a8ddec"/><rect x="70" y="70" width="260" height="200" fill="#f7efe2"/><path d="M60 95h280v42H60z" fill="#e2503f"/><path d="M100 95h40v42h-40zm80 0h40v42h-40zm80 0h40v42h-40z" fill="#fff"/><rect x="95" y="160" width="125" height="75" fill="#6b4a33"/><path d="M110 225q25-38 50 0m5 0q22-32 45 0" fill="#e9a64c"/><rect x="250" y="155" width="55" height="115" fill="#2f7a63"/><rect y="270" width="400" height="30" fill="#8b93a8"/>',
+ hill:'<rect width="400" height="300" fill="#bfe6ff"/><circle cx="305" cy="75" r="38" fill="#ffca3a"/><path d="M0 220q110-150 220-20t180-50v150H0z" fill="#5fae6e"/><path d="M0 260q150-70 400 0v40H0z" fill="#2f7d4f"/>',
+ sea:'<rect width="400" height="300" fill="#ffd9c2"/><rect y="140" width="400" height="160" fill="#2f83b7"/><path d="M0 190q25-14 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0v110H0z" fill="#22689a"/><path d="M165 160h80l-16 24h-48z" fill="#fff"/><path d="M205 155V85l42 70z" fill="#e2503f"/>',
+ mug:'<rect width="400" height="300" fill="#d5cffb"/><rect y="220" width="400" height="80" fill="#7a6fc4"/><rect x="135" y="110" width="115" height="130" rx="16" fill="#fff"/><path d="M250 140q55 0 50 40t-50 35" fill="none" stroke="#fff" stroke-width="17"/><path d="M170 92q-12-18 0-34m40 34q-12-18 0-34" fill="none" stroke="#fff" stroke-width="7"/>'};
+const pic=(k,d)=>scenes[k]?`<svg class="pic" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(d||'Photo, no description')}">${scenes[k]}</svg>`:`<img class="pic" src="${k}" alt="${esc(d||'Photo, no description')}">`;
+
+function post(p,key=''){
+  const c=home(p), n=need(c), w=p.waves.length, on=p.waves.includes('me'), more=Math.max(0,n-w), own=p.by==='me';
+  return `<article class="card post fresh" ${key}>
+   <div class="row">${btn('who',av(p.by)+`<span class="vh">${esc(nm(p.by))}’s profile</span>`,'',p.by,'style="padding:3px;border-radius:50%"')}<div class="grow"><strong>${own?'You':esc(nm(p.by))}</strong><div class="small soft">Only ${esc(c.name)} can see this</div></div>${own?btn('del','Delete','link red',p.id):''}</div>
+   ${p.photo?pic(p.photo,p.desc):''}${p.text?`<p class="text">${esc(p.text)}</p>`:''}
+   ${p.kept?`<p class="kept">Kept in the album</p>`:`<div><div class="bar" aria-hidden="true"><i style="width:${p.left/14.4}%"></i></div><p class="small soft" style="margin-top:6px">Says ciao in ${hrs(p.left)}, unless ${more} more ${more===1?'friend waves':'friends wave'}</p></div>`}
+   <div class="row">${own?`<span class="soft">${w?`${w} ${w===1?'wave':'waves'} from ${join(p.waves.map(nm).map(esc))}`:'No waves yet'}</span>`:btn('wave',`<span aria-hidden="true">👋</span>${on?'You waved':'Wave to keep'} · ${w}`,'wave',p.id,`aria-pressed="${on}"`)}
+   ${btn('comments',p.comments.length?`${p.comments.length} ${p.comments.length===1?'comment':'comments'}`:'Comment','link',p.id,`aria-expanded="${!!S.open[p.id]}"`)}</div>
+   ${S.open[p.id]?`<div class="comments">${p.comments.map((m,i)=>`<div class="row"><p class="grow"><strong>${m.by==='me'?'You':esc(nm(m.by))}</strong> ${esc(m.text)}</p>${m.by==='me'?btn('delcom','Delete','link red',p.id+':'+i):''}</div>`).join('')}
+     <label class="vh" for="c${p.id}">Your comment</label><div class="row"><input class="grow" id="c${p.id}" data-d="comm" data-i="${p.id}" placeholder="Say something nice" maxlength="300" value="${esc(S.comm[p.id]||'')}">${btn('comment','Send','btn alt',p.id)}</div></div>`:''}
+  </article>`;
+}
+const msg=(r,k)=>{const m=MSG[r][k];return `<div class="msg"><span class="hand" aria-hidden="true">👋</span><h2>${m[0]}</h2><p class="soft">${m[1]}</p>${m[2]?btn('msgbtn',m[2],'btn',r+':'+k):''}</div>`};
+const skel=t=>`<h1 tabindex="-1">${t}</h1><div role="status" class="stack"><span class="vh">Loading</span><div class="sk"></div><div class="sk"></div><div class="sk" style="height:70px"></div></div>`;
+const photoField=()=>S.photo?`<div class="stack">${pic(S.photo,S.desc)}<label class="field">Describe the photo, for friends who can’t see it<input id="desc" data-d="desc" maxlength="200" value="${esc(S.desc)}" placeholder="Optional"></label>${btn('nophoto','Remove photo','link red')}</div>`
+ :`<div class="row"><label class="link" style="display:flex;align-items:center;cursor:pointer">Take a photo<input class="vh" type="file" accept="image/*" capture="environment" data-file></label><label class="link" style="display:flex;align-items:center;cursor:pointer">Choose a photo<input class="vh" type="file" accept="image/*" data-file></label>${btn('sample','Use a sample photo','link')}</div>`;
+
+const V={
+ invite(){
+  if(S.st==='loading')return `<div class="welcome">${skel('Opening your invite')}</div>`;
+  if(S.st!=='ok')return `<div class="welcome"><span class="logo">ceao</span><h1 class="vh" tabindex="-1">Your invite</h1>${msg('invite',S.st)}</div>`;
+  const a=[
+   `<h1 tabindex="-1">Maya invited you to Sunday Lunch</h1><p>Ceao is a small, private place for close friends. One question a day, and posts that say ciao after 24 hours unless friends wave to keep them.</p>${btn('step','Join the circle')}<p class="small soft">You’ll see what friends share after you join, not before.</p>`,
+   `<h1 tabindex="-1">Create your account</h1><form class="stack" data-f="signup"><label class="field">Your first name<input id="name" data-d="name" required maxlength="40" value="${esc(people.me[0])}"></label><label class="field">Email<input value="sasha@example.com" readonly></label><label class="field">Password<input type="password" value="sketchonly" readonly></label><p class="small soft">This is a sketch, so email and password are filled in for you.</p><label class="check"><input type="checkbox" id="adult" required ${S.adult?'checked':''}> I’m 18 or older</label><button class="btn">Create account</button></form>`,
+   `<h1 tabindex="-1">Check your email</h1><p>We sent a link to <strong>sasha@example.com</strong>. Open it to finish joining Sunday Lunch.</p>${btn('joined','Pretend I opened the link')}<p class="small soft">Nothing there? Look in your spam folder.</p>`];
+  return `<div class="welcome"><span class="logo">ceao</span>${a[S.step-1]}${S.step>1?btn('back','Back','link'):''}</div>`},
+ today(){
+  const c=C(), t='Today’s question', me=mine(), st=S.st;
+  if(st==='loading')return skel(t);
+  if(st==='error')return `<h1 tabindex="-1">${t}</h1>${msg('today','error')}`;
+  if(st==='late')return `<h1 tabindex="-1">${t}</h1>${msg('today','late')}<div class="card"><p class="small soft">What you wrote</p><p class="text">${esc(S.draft||'A spoon my uncle swears is Roman.')}</p></div>`;
+  const others=st==='empty'?[]:c.answers.filter(a=>a.by!=='me'), open=!!me&&st!=='empty', n=others.length+(open?1:0), half=Math.ceil(c.members.length/2);
+  return `<h2 class="vh">${t}</h2>${st==='offline'?msg('today','offline'):''}${S.day===2&&S.cur==='lunch'&&!S.paused?`<section class="turn"><h2>It’s your turn to ask</h2><p>${S.picked?`Tomorrow’s question: “${esc(S.picked)}”`:'Choose tomorrow’s question before midnight. If you forget, Ceao picks one.'}</p>${btn('go',S.picked?'Change it':'Choose a question','btn alt','pick')}</section>`:''}
+  <div class="page two"><div class="stack">
+   <section class="question"><p class="small">${c.asker==='Ceao'?'Ceao asks':esc(c.asker)+' asks'} · closes at midnight</p><h1 tabindex="-1">${esc(c.q)}</h1>
+   ${open?'':`<label class="vh" for="ans">Your answer</label><textarea id="ans" data-d="draft" maxlength="500" placeholder="Your answer">${esc(S.draft)}</textarea>${photoField()}<div>${btn('answer',`Share with ${esc(c.name)}`,'btn','',st==='offline'?'disabled':'')}</div>`}</section>
+   ${open?`${post(me)}${others.map(a=>post(a)).join('')}`
+    :others.length?`<h2>${join(others.map(a=>nm(a.by)))} ${others.length>1?'have':'has'} answered</h2><p class="soft">Share your answer to see ${others.length>1?'theirs':'it'}.</p>${others.map(a=>`<div class="locked">${av(a.by)}<span>${nm(a.by)}’s answer</span><span class="lock" role="img" aria-label="Locked">🔒</span></div>`).join('')}`
+    :msg('today','empty')}</div>
+   <aside class="card stack"><h2>${c.streak}-day streak</h2><p>${n} of ${c.members.length} have answered today.</p><p class="soft small">${n>=half?'Today counts. Nice work, everyone.':`The day counts when ${half} of you have answered.`}</p></aside></div>`},
+ posts(){
+  const c=C(),t='Posts';
+  if(S.st==='loading')return skel(t);
+  const ps=S.st==='empty'?[]:c.posts;
+  return `<h1 tabindex="-1">${t}</h1>${S.st==='error'?msg('posts','error'):ps.length?`<div class="page two"><div class="stack">${ps.map(p=>post(p)).join('')}</div><aside class="card stack"><h2>How long do posts last?</h2><p>A day. If ${need(c)} ${need(c)>1?'friends wave':'friend waves'}, the post stays in your album.</p></aside></div>`:msg('posts','empty')}`},
+ share(){
+  if(S.st==='empty')return `<h1 tabindex="-1">Share something</h1>${msg('share','empty')}`;
+  if(S.st==='loading')return `<h1 tabindex="-1">Share something</h1><div role="status">${msg('share','loading')}</div>`;
+  const ids=Object.keys(D),sel=S.aud.filter(i=>D[i]),ppl=[...new Set(sel.flatMap(i=>D[i].members))].filter(p=>p!=='me');
+  return `${S.st==='error'?msg('share','error'):''}<div class="page share"><h1 tabindex="-1">Share something</h1>
+   <div class="card stack"><label class="field">What’s going on?<textarea id="pt" data-d="pt" maxlength="500" placeholder="Something small is fine">${esc(S.pt)}</textarea></label>${photoField()}</div>
+   <fieldset class="card stack" style="border:0;margin:0"><legend class="vh">Who can see it</legend><h2>Who can see it?</h2>
+   ${ids.map(i=>`<label class="choice"><input type="checkbox" id="aud-${i}" data-aud="${i}" ${sel.includes(i)?'checked':''}><span><strong>${esc(D[i].name)}</strong><br><span class="small soft">${D[i].members.length} people, including you</span></span></label>`).join('')}
+   <p class="soft">${sel.length?`${join(ppl.map(nm))} will see this. Nobody else.`:'Choose at least one circle.'}</p>
+   ${btn('sharepost',sel.length?`Share with ${join(sel.map(i=>esc(D[i].name)))}`:'Choose a circle','btn','',sel.length?'':'disabled')}<p class="small soft">It says ciao in 24 hours, unless friends wave to keep it.</p></fieldset></div>`},
+ album(){
+  const c=C(),t=`${esc(c.name)} album`;
+  if(S.st==='loading')return skel(t);
+  const ps=S.st==='empty'?[]:album(c), ms=[...new Set(ps.map(p=>p.month||'December'))];
+  return `<h1 tabindex="-1">${t}</h1>${S.st==='error'?msg('album','error'):ps.length?ms.map(m=>`<section class="stack"><h2>${m}</h2><div class="grid">${ps.filter(p=>(p.month||'December')===m).map(tile).join('')}</div></section>`).join(''):msg('album','empty')}`},
+ profile(){
+  const p=S.who,own=p==='me';
+  if(S.st==='loading')return skel('Profile');
+  if(S.st==='error')return `<h1 tabindex="-1">Profile</h1>${msg('profile','error')}`;
+  const ps=S.st==='empty'?[]:Object.values(D).filter(c=>c.members.includes(p)).flatMap(album).filter(x=>x.by===p);
+  return `<section class="card stack"><div class="row" style="gap:16px">${av(p,'big')}<div class="grow"><h1 tabindex="-1">${esc(nm(p))}</h1><p class="soft">@${esc(own?'sasha':p)}</p></div></div><p>${esc(bios[p])}</p>${own?`<div class="row">${btn('edit','Edit profile','btn alt')}</div>`:''}</section>
+   <section class="stack"><h2>${own?'Your kept posts':`Kept posts from ${esc(nm(p))}`}</h2><p class="small soft">${own?'Friends see only the ones from circles they share with you.':'From the circles you share.'}</p>${ps.length?`<div class="grid">${ps.map(tile).join('')}</div>`:msg('profile','empty')}</section>`},
+ settings(){
+  const c=C(),ad=admin();
+  if(S.st==='loading')return skel('Circle');
+  if(S.st==='error')return `<h1 tabindex="-1">${esc(c.name)}</h1>${msg('settings','error')}`;
+  const ms=S.st==='empty'?['me']:c.members;
+  return `<h1 tabindex="-1">${esc(c.name)}</h1>${S.st==='empty'?msg('settings','empty'):''}<div class="page share">
+   <section class="card"><h2>${ms.length} of 15 people</h2><ul class="list">${ms.map(m=>`<li>${av(m)}<div class="grow"><strong>${esc(nm(m))}${m==='me'?' (you)':''}</strong><div class="small soft">${c.admins.includes(m)?'Admin':'Member'}</div></div>${ad&&m!=='me'?btn('mkadmin',c.admins.includes(m)?'Make member':'Make admin','link',m)+btn('remove','Remove','link red',m):btn('who','View','link',m,`aria-label="View ${esc(nm(m))}’s profile"`)}</li>`).join('')}</ul></section>
+   <div class="stack"><section class="card stack"><h2>Invite a friend</h2>${S.invite?`<p>Your link works for 7 days. New friends see only what’s shared after they join.</p><div class="row">${btn('copy','Copy invite link')}${btn('noinvite','Cancel link','link red')}</div>`:`<p>There’s no open invite link.</p>${btn('mkinvite','Make a link')}`}</section>
+   ${ad?`<section class="card stack"><h2>Circle settings</h2><label class="field">Name<input id="cname" data-cname maxlength="40" value="${esc(c.name)}"></label><label class="field">Time zone<select data-zone>${['London','New York','Kolkata','Auckland'].map(z=>`<option ${z===c.zone?'selected':''}>${z}</option>`).join('')}</select></label><p class="small soft">The question changes at midnight here. A new time zone starts when today’s question closes.</p>${c.answers.length?`<p class="small soft">Today’s question can’t be replaced, because someone has answered.</p>`:''}</section>`:''}
+   <section class="card stack"><h2>Your place here</h2><label class="check"><input type="checkbox" id="pause" data-pause ${S.paused?'checked':''}> Skip my turns to ask</label><div class="row">${btn('leave','Leave circle','link red')}${ad?btn('close','Close circle for everyone','link red'):''}</div></section></div></div>`},
+ pick(){return `<h1 tabindex="-1">Choose tomorrow’s question</h1><p class="soft">Only you can see it until midnight.</p><div class="stack">${bank.map((q,i)=>btn('pick',esc(q),'choice',i,'style="text-align:left;font-weight:600"')).join('')}</div><form class="card stack" data-f="own"><label class="field">Or write your own<input id="ownq" required minlength="3" maxlength="140" placeholder="Something quick and fun to compare"></label><div><button class="btn">Use this question</button></div></form>${btn('go','Back to today','link','today')}`},
+ wording(){return `<h1 tabindex="-1">All wording</h1><p class="soft">What Ceao says when something is empty, slow or wrong.</p>${Object.entries(MSG).map(([r,o])=>`<section class="card"><h2>${NAMES[r]}</h2><table><tbody>${Object.entries(o).map(([k,m])=>`<tr><th scope="row" class="small">${VERSIONS[k]}</th><td><strong>${m[0]}</strong><br>${m[1]}${m[2]?`<br><span class="small soft">Button: ${m[2]}</span>`:''}</td></tr>`).join('')}</tbody></table></section>`).join('')}<section class="card"><h2>Main buttons</h2><p>Join the circle · Share with Sunday Lunch · Wave to keep · You waved · Comment · Send · Choose a question · Copy invite link · Leave circle</p></section>`}
+};
+/* A kept answer stays out of the album until it unlocks for you. */
+const album=c=>[...c.answers.filter(a=>a.kept&&c.answers.some(x=>x.by==='me')),...c.posts.filter(p=>p.kept),...c.album];
+const tile=p=>btn('open',`${p.photo?pic(p.photo,p.desc):`<p>${esc(p.text)}</p>`}<b>${p.by==='me'?'You':esc(nm(p.by))}</b>`,'tile',p.id);
+const ico={today:'M4 5h16v11H10l-4 4v-4H4z',posts:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',share:'M12 5v14M5 12h14',album:'M4 6h16v13H4zM4 16l5-5 4 4 2-2 5 5',profile:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-5 15-5 16 0'};
+const navs={today:'Today',posts:'Posts',share:'Share',album:'Album',profile:'You'};
+
+function render(moved){
+  const el=document.activeElement, key=el&&$('#app').contains(el)?(el.id?'#'+el.id:el.dataset.a?`[data-a="${el.dataset.a}"][data-i="${el.dataset.i}"]`:''):'', old=$('main'), y=old?old.scrollTop:0;
+  const inn=!['invite'].includes(S.r);
+  $('#app').innerHTML=inn?`<div class="shell in"><header class="top">${btn('circles',`${esc(C().name)} <span aria-hidden="true">▾</span><span class="vh">, change circle</span>`,'circlebtn grow')}${btn('go','Circle','link','settings','aria-label="Circle and members"')}</header><main><div class="page">${V[S.r]()}</div></main><nav aria-label="Main">${Object.entries(navs).map(([r,n])=>btn('nav',`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ico[r]}"/></svg>${n}`,'',r,S.r===r&&(r!=='profile'||S.who==='me')?'aria-current="page"':'')).join('')}</nav></div>`:`<div class="shell"><span></span><main>${V.invite()}</main></div>`;
+  if(moved){$('main h1')?.focus({preventScroll:true})}else{$('main').scrollTop=y;$('#app').querySelectorAll('.fresh').forEach(e=>e.classList.remove('fresh'));if(key)$('#app').querySelector(key)?.focus({preventScroll:true})}
+  $('#t-screen').value=S.r;
+  $('#t-state').innerHTML=['ok',...(MSG[S.r]?['loading',...Object.keys(MSG[S.r])].filter((x,i,a)=>a.indexOf(x)===i):[])].map(k=>`<option value="${k}">${VERSIONS[k]}</option>`).join('');
+  $('#t-state').value=S.st; $('#t-mode').value=S.mode;
+}
+let tt; const toast=t=>{$('#toast').textContent=t;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',4500)};
+const go=(r,st='ok')=>{S.r=r;S.st=st;render(true)};
+const dlg=h=>{$('#dlg').innerHTML=`<div class="stack">${h}</div>`;if(!$('#dlg').open)$('#dlg').showModal()};
+const ask=(h,p,yes,a,i='',extra='')=>dlg(`<h2 id="dlg-h">${h}</h2><p>${p}</p>${extra}<div class="row">${btn(a,yes,'btn danger',i)}${btn('shut','Cancel','btn alt')}</div>`);
+const drop=p=>{for(const c of Object.values(D))for(const k of['answers','posts','album'])c[k]=c[k].filter(x=>x!==p)};
+const blank=s=>!s.replace(/[\s\u200b-\u200f\u2060\ufeff\u00ad]/g,'');
+const clearPhoto=()=>{S.photo=null;S.desc=''};
+
+const A={
+ nav(r){S.who='me';if(r==='share')S.aud=[S.cur];go(r)}, go(r){go(r)}, who(p){S.who=p;go('profile')}, shut(){$('#dlg').close()},
+ step(){S.step=2;render(true)}, back(){S.step--;render(true)},
+ joined(){S.r='today';S.st='ok';render(true);toast('It’s now lunchtime. Maya and Jo answered after you joined.')},
+ answer(){if(blank(S.draft)&&!S.photo){toast('Write something or add a photo first.');$('#ans').focus();return}
+  C().answers.unshift(P('me',S.draft.trim(),{left:1440,photo:S.photo,desc:S.desc}));S.draft='';clearPhoto();go('today');toast('Shared. Your friends’ answers are open.')},
+ wave(id){const p=find(id),i=p.waves.indexOf('me');if(i<0){p.waves.push('me');const now=!p.kept&&p.waves.length>=need(home(p));if(now)p.kept=true;render();toast(now?'Kept! It’s in the album now.':`You waved. ${need(home(p))-p.waves.length>0?'One more wave and it stays.':''}`);$(`[data-a=wave][data-i="${id}"] span`)?.classList.add('hello')}
+  else{p.waves.splice(i,1);render();toast(p.kept?'Wave taken back. The post stays kept.':'Wave taken back.')}},
+ comments(id){S.open[id]=!S.open[id];render();if(S.open[id])$('#c'+id)?.focus()},
+ comment(id){const t=S.comm[id]||'';if(blank(t))return;find(id).comments.push({by:'me',text:t.trim()});S.comm[id]='';render();$('#c'+id)?.focus()},
+ delcom(x){const[id,i]=x.split(':');find(id).comments.splice(i,1);render()},
+ del(id){const p=find(id),a=home(p).answers.includes(p);ask(a?'Delete your answer?':'Delete this post?',a?'Your friends’ answers will lock again until you share a new one.':`It disappears for everyone in ${esc(home(p).name)}${p.kept?', and from the album':''}.`,'Delete','delyes',id)},
+ delyes(id){drop(find(id));$('#dlg').close();render(true);toast('Deleted.')},
+ sample(){S.photo='mug';S.desc='A white mug on a purple table';render()}, nophoto(){clearPhoto();render()},
+ sharepost(){if(blank(S.pt)&&!S.photo){toast('Write something or add a photo first.');$('#pt').focus();return}
+  const to=S.aud.filter(i=>D[i]);for(const i of to)D[i].posts.unshift(P('me',S.pt.trim(),{left:1440,photo:S.photo,desc:S.desc}));S.pt='';clearPhoto();S.cur=to[0];go('posts');toast(`Shared with ${join(to.map(i=>D[i].name))}.`)},
+ open(id){const p=find(id);dlg(`<h2 id="dlg-h">${p.by==='me'?'Your post':esc(nm(p.by))+'’s post'}</h2>${p.photo?pic(p.photo,p.desc):''}${p.text?`<p>${esc(p.text)}</p>`:''}<p class="small soft">Kept by ${esc(home(p).name)} with ${p.waves.length} ${p.waves.length===1?'wave':'waves'}</p>${p.comments.map(m=>`<p><strong>${m.by==='me'?'You':nm(m.by)}</strong> ${esc(m.text)}</p>`).join('')}<div class="row">${btn('shut','Close','btn alt')}${p.by==='me'?btn('del','Delete','link red',id):''}</div>`)},
+ circles(){dlg(`<h2 id="dlg-h">Your circles</h2>${Object.entries(D).map(([i,c])=>btn('cur',`<span class="grow"><strong>${esc(c.name)}</strong><br><span class="small soft">${c.members.length} people</span></span>${i===S.cur?'<span class="small">Open now</span>':''}`,'choice',i,'style="text-align:left"')).join('')}${btn('shut','Close','btn alt')}`)},
+ cur(i){S.cur=i;S.draft='';clearPhoto();$('#dlg').close();go(['album','posts','settings'].includes(S.r)?S.r:'today')},
+ pick(i){S.picked=bank[i];go('today');toast('Saved. You can change it until midnight.')},
+ copy(){toast('Invite link copied. (Not really: this is a sketch.)')}, mkinvite(){S.invite=true;render()}, noinvite(){S.invite=false;render();toast('That link no longer works.')},
+ mkadmin(m){const a=C().admins,i=a.indexOf(m);i<0?a.push(m):a.splice(i,1);render()},
+ remove(m){ask(`Remove ${nm(m)}?`,`${nm(m)} loses access straight away. Open invite links stop working, and only an admin can let them back in.`,'Remove','removeyes',m)},
+ removeyes(m){const c=C();c.members=c.members.filter(x=>x!==m);c.admins=c.admins.filter(x=>x!==m);S.invite=false;for(const p of[...c.answers,...c.posts])if(p.waves.length>=need(c))p.kept=true;$('#dlg').close();render();toast(`${nm(m)} was removed.`)},
+ leave(){ask(`Leave ${esc(C().name)}?`,'You’ll lose access straight away. Posts your friends kept stay in the album, unless you remove them.','Leave','leaveyes','','<label class="check"><input type="checkbox"> Remove my posts too</label>')},
+ leaveyes(){const n=C().name;$('#dlg').close();seed(S.mode,false);render(true);toast(`You left ${n}. The sketch starts again here.`)},
+ close(){ask(`Close ${esc(C().name)} for everyone?`,'Everyone is told today. After 7 days the circle and its album are deleted. You can cancel until then.','Close in 7 days','closeyes')},
+ closeyes(){$('#dlg').close();toast('Everyone has been told. You can cancel for 7 days.')},
+ edit(){dlg(`<h2 id="dlg-h">Edit profile</h2><form class="stack" data-f="edit"><label class="field">Name<input name="n" required maxlength="40" value="${esc(people.me[0])}"></label><label class="field">About you<input name="b" maxlength="120" value="${esc(bios.me)}"></label><div class="row"><button class="btn">Save</button>${btn('shut','Cancel','btn alt','','type="button"')}</div></form>`)},
+ msgbtn(x){const[r,k]=x.split(':');if(k==='late'){S.pt=S.draft||'A spoon my uncle swears is Roman.';S.draft='';return go('share')}if(r==='posts'&&k==='empty')return A.nav('share');if(r==='album'&&k==='empty')return go('today');if(r==='settings'&&k==='empty')return A.copy();go(r)},
+ tomorrow(){if(S.day===2){toast('This sketch has two days. Start again to replay them.');return}if(S.r==='invite')A.joined();S.day=2;let gone=0;
+  for(const c of Object.values(D)){const ps=[...c.answers,...c.posts];gone+=ps.filter(p=>!p.kept).length;if(c.answers.length*2>=c.members.length)c.streak++;else c.streak=0;c.album=[...ps.filter(p=>p.kept),...c.album];c.posts=[];c.answers=[]}
+  D.lunch.q='What made you laugh today?';D.lunch.asker='Priya';D.lunch.answers=[P('jo','My own joke. Twice.',{waves:['sam']})];if(D.flat)D.flat.q='What did you nearly forget today?';
+  S.draft='';go('today');toast(`It’s tomorrow. ${gone} ${gone===1?'post':'posts'} said ciao.`)},
+ restart(){people.me[0]='Sasha';seed();render(true)}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.i)});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.d==='comm')S.comm[d.i]=t.value;else if(d.d==='name')people.me[0]=t.value;else if(d.d)S[d.d]=t.value;if(t.id==='adult')S.adult=t.checked});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+ if(d.aud){S.aud=t.checked?[...S.aud,d.aud]:S.aud.filter(x=>x!==d.aud);render()}
+ else if('file' in d&&t.files[0]){S.photo=URL.createObjectURL(t.files[0]);S.desc='';render()}
+ else if('cname' in d){if(blank(t.value)){render();return}C().name=t.value.trim();render();toast('Name saved.')}
+ else if('zone' in d){C().zone=t.value;toast('This starts when today’s question closes.')}
+ else if('pause' in d){S.paused=t.checked;toast(t.checked?'You’ll be skipped until you turn this off.':'You’re back in line to ask.')}
+ else if(t.id==='t-screen'){if(t.value==='profile')S.who='me';if(t.value==='share')S.aud=[S.cur];go(t.value)}
+ else if(t.id==='t-state'){S.st=t.value;render(true)}
+ else if(t.id==='t-mode'){const r=S.r;seed(t.value,r!=='invite'||t.value!=='new');S.r=r==='invite'?S.r:r;render(true)}
+ else if(t.id==='t-size')$('#app').classList.toggle('phone',t.value==='phone')});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f;
+ if(f==='signup'){if(blank(people.me[0])){toast('Add your first name.');return}people.me[0]=people.me[0].trim();S.step=3;render(true)}
+ if(f==='own'){const q=$('#ownq').value.trim();if(q.length<3||!/\p{L}/u.test(q)){toast('Write a question with at least 3 characters.');return}S.picked=q;go('today');toast('Saved. You can change it until midnight.')}
+ if(f==='edit'){const d=new FormData(e.target);if(blank(d.get('n'))){toast('Add a name.');return}people.me[0]=d.get('n').trim();bios.me=d.get('b').trim();$('#dlg').close();render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.d==='comm')A.comment(e.target.dataset.i)});
+$('#t-screen').innerHTML=Object.entries(NAMES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+if(new URLSearchParams(location.search).has('try')||location.hash==='#try'){$('#tools').hidden=true;document.body.classList.add('try')}
+if(innerWidth<=760)$('#tools').open=false;
+seed();render();
+</script>
+</body>
+</html>
