@@ -1,9 +1,11 @@
 # Ceao: daily question ideas
 
-**Status:** ideas to choose from; nothing here is final
+**Status:** friends taking turns is agreed; everything else is still ideas to choose from
 **Written for:** close friends, Ceao's first audience
 
 Everyone in a group gets the same question. It stays open all day, and you see your friends' answers after sharing yours.
+
+**Friends take turns.** Each day a different friend in the group writes tomorrow's question, or picks one from the bank below. If they forget, Ceao picks one.
 
 ---
 
@@ -123,7 +125,6 @@ A group's theme could change how the question sounds without changing what it as
 
 ## Ways to keep it fresh *(proposed)*
 
-- **Pass the question.** Each day a different friend can write or choose tomorrow's question. Ceao picks one if they forget.
 - **One swap.** The group can swap a question it doesn't like, once a day.
 - **Birthday question.** On a friend's birthday, the question is about them: "What's your favourite memory with Maya?"
 - **The comeback.** A question returns a year later, next to the answers you kept the first time.

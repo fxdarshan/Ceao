@@ -275,7 +275,7 @@ Copying every feature would only produce another crowded app. These ideas are wh
    | **Chaotic** | Loud, messy and full of energy |
    | **Stylish** | Elegant, minimal and confident |
 
-3. **A daily question.** One small prompt a day, so nobody has to think of something to post. It stays open all day, and you see your friends' answers after sharing yours.
+3. **A daily question.** One small prompt a day, so nobody has to think of something to post. Friends take turns to write or pick it, and Ceao picks one if they forget. It stays open all day, and you see your friends' answers after sharing yours.
 4. **Posts that say goodbye.** "Ceao" sounds like *ciao*, which means both hello and goodbye. Posts fade after 24 hours unless friends "wave" to keep them.
 5. **Memories that belong to the group.** Kept posts become a shared album.
 
@@ -312,6 +312,7 @@ Ceao solves the problem if people can honestly say:
 
 ### Agreed
 - The daily question and the "goodbye" posts are part of Ceao's identity.
+- Friends take turns to write or pick the daily question. Ceao picks one if they forget.
 - Friends' posts and public content stay separate unless a person chooses to mix them.
 - Posts that friends keep become a shared group album.
 - Themes apply to profiles and to groups.
