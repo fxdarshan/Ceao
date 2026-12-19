@@ -71,7 +71,7 @@ If any of these fails, the release stops, whatever else has passed.
 |---|---|---|
 | **1** | Nobody sees a locked answer before answering or before the day closes | R5, V2 |
 | **2** | Nobody outside a circle sees anything from it, or learns that it exists | V1, V3 |
-| **3** | A removed or blocked person loses access when they should | V4, V8 |
+| **3** | A removed or blocked person loses access when they should, and a new member sees nothing from before they joined | V4, V8, V12, V13 |
 | **4** | Nothing one circle does is visible to another | V5 |
 | **5** | No photo keeps its hidden location | V6 |
 | **6** | Posts say goodbye on time, and don't come back | R11, K4, K2 |
@@ -94,8 +94,8 @@ All automatic, using a clock the tests control.
 | **R4** | Jobs can run twice | Run every job twice in a row | The second run changes nothing *(agreed)* | 4 |
 | **R5** | Answer before you see | Try every way to view an answer: before answering, after answering, after deleting, after closing, and once kept | Visible only when the rule allows *(agreed)* | 4 |
 | **R6** | Turns are fair | 30 days with five members, with one joining halfway | Turns never differ by more than one between members present all month. The new member gets one within a full round | 4 |
-| **R7** | The streak counts correctly | Circles of 1 to 15 people, with every possible number of answers | Counts only when at least half answer *(agreed)* | 4 |
-| **R8** | The right number of waves | Circles of 2, 4, 6, 9 and 15 | 1, 1, 2, 3 and 5 waves *(agreed)* | 6 |
+| **R7** | The streak counts correctly | Circles of 1 to 15 people, with every possible number of answers | Counts only when at least half answer, leaving out anyone away for 14 days *(agreed)* | 4 |
+| **R8** | The right number of waves | Circles of 2, 4, 6, 9 and 15 | 1, 1, 2, 3 and 5 waves, and fewer if friends leave and the number can't be reached *(agreed)* | 6 |
 | **R9** | Many waves at once | 14 friends wave together, 200 times, on full PostgreSQL | Never miscounted *(agreed)* | 6 |
 | **R10** | A wave against the goodbye | The last wave and the goodbye job together, 200 times | Always fully kept or fully gone *(agreed)* | 6 |
 | **R11** | Goodbye on time | Switch the goodbye job off and move the clock | Visible one second before, and gone at the moment it expires *(agreed)* | 6 |
@@ -125,6 +125,8 @@ All automatic, using a clock the tests control.
 | **V9** | The device forgets | Look at saved data after posts expire and after signing out | Nothing is left *(agreed)* | 8 |
 | **V10** | Logs stay clean | Run all journeys, then search the logs for test texts, names and emails | Found 0 times *(agreed)* | 4 |
 | **V11** | No outside trackers | List every address the app contacts | Only Ceao and its photo storage *(agreed)* | 5 |
+| **V12** | New members start fresh | Join at noon, answer, then open every screen | Nothing shared before noon appears, in any screen *(agreed)* | 4 |
+| **V13** | Removed means removed | Remove Finn, then let him try the old link and a new one | Both refused until an admin allows him back *(agreed)* | 3 |
 
 ### Security
 
@@ -145,7 +147,7 @@ All automatic, using a clock the tests control.
 | ID | What we check | How | Pass when | Phase |
 |---|---|---|---|---|
 | **C1** | Reports | Report a post shortly before it expires | It disappears for friends on time, and reviewers still have it *(agreed)* | 9 |
-| **C2** | Account deletion | Delete a test person, then search the database and storage for every trace | 0 records and 0 files within 7 days *(agreed)* | 9 |
+| **C2** | Account deletion | Delete a test person, then search the database and storage for every trace | It can be undone for 3 days. Within 7 days, 0 records and 0 files remain, apart from anything under an open report *(agreed)* | 9 |
 | **C3** | Data download | Compare it with a list of everything the person made | Nothing missing, and nothing from anyone else | 9 |
 | **C4** | Quiet hours | A busy evening in the test circle | 0 notifications during quiet hours *(agreed)* | 8 |
 | **C5** | Notification wording | Read every kind of notification | None contains an answer, comment or photo *(agreed)* | 8 |
@@ -231,8 +233,8 @@ A phase is finished when every check listed here passes, along with the "Done wh
 | **0. Sketches** | X2, X3, X4, X5 | Click through, and watch two or three friends do the same |
 | **1. Foundations** | R13, V1, S7, A8 | Start Ceao with one command |
 | **2. Accounts** | R16, R17, S1, S2, S3, S4, S9 | Sign up, and sign in on a second browser |
-| **3. Circles** | R12, V3, V4, X1, D4 | Invite a second test person |
-| **4. Daily question** | R1, R2, R3, R4, R5, R6, R7, V2, V10, S5 | Answer for a few days, and try to peek |
+| **3. Circles** | R12, V3, V4, V13, X1, D4 | Invite a second test person |
+| **4. Daily question** | R1, R2, R3, R4, R5, R6, R7, V2, V10, V12, S5 | Answer for a few days, and try to peek |
 | **5. Photos and posts** | R15, V5, V6, V7, V11, S6, Q6, D1, D2, X4 | Share photos from your own phone |
 | **6. Waves and album** | R8, R9, R10, R11, R14, K4, K5, D3, X2, X3, X5 | Let one post go, and keep another |
 | **7. Themes** | A1, A2, A3, A4, A5, A6, A7 | Say whether you like all five |
@@ -368,6 +370,7 @@ Small throwaway tests of the tools and rules, run on this PC. They lower the ris
 | 20 Dec 2026 | Album while an answer is still locked | **Problem found:** the answer was visible | R5, V2 |
 | 20 Dec 2026 | Location data in a photo | Removed | V6 |
 | 20 Dec 2026 | Rotated, see-through, animated, huge and fake pictures | **Problem found:** photos turned sideways, and a 256-megapixel file was accepted. Fixes were tried and worked | S6 |
+| 20 Dec 2026 | The corrected rules for the lock, waves, goodbye and streak, as written in the architecture | Correct, with one person at a time | R4, R5, R7, R8, V12 |
 
 The problems and their fixes are in section 2 of [edge-case.md](edge-case.md).
 

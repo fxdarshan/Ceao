@@ -4,6 +4,7 @@
 **Date:** 20 December 2026
 **Based on:** [problem-statement.md](problem-statement.md) and [daily-questions.md](daily-questions.md)
 **Covers:** how Ceao is put together, the rules it must enforce, and how it can grow
+**Goes with:** [edge-case.md](edge-case.md) for unusual situations and [eval.md](eval.md) for checks
 **Does not cover:** build order (see [implementation-plan.md](implementation-plan.md)), screen designs or code
 
 ---
@@ -180,6 +181,8 @@ erDiagram
   CIRCLE ||--o{ INVITE : "offers"
   CIRCLE ||--o{ DAILY_QUESTION : "gets one a day"
   QUESTION ||--o{ DAILY_QUESTION : "is asked as"
+  DAILY_QUESTION ||--o{ DAILY_ANSWER : "was answered by"
+  PROFILE ||--o{ DAILY_ANSWER : "has answered"
   PROFILE ||--o{ POST : "writes"
   POST ||--o{ POST_MEDIA : "shows"
   MEDIA ||--o{ POST_MEDIA : "used in"
@@ -194,6 +197,7 @@ erDiagram
     uuid account_id
     text handle
     text theme
+    date last_active_on
   }
   CIRCLE {
     uuid id
@@ -202,12 +206,15 @@ erDiagram
     text time_zone
     int member_limit
     int streak_days
+    timestamptz closing_at
   }
   CIRCLE_MEMBER {
     uuid circle_id
     uuid profile_id
     text role
+    timestamptz joined_at
     timestamptz last_turn_at
+    boolean turns_paused
   }
   DAILY_QUESTION {
     uuid id
@@ -216,6 +223,11 @@ erDiagram
     uuid picker_id
     timestamptz opens_at
     timestamptz closes_at
+    timestamptz closed_at
+  }
+  DAILY_ANSWER {
+    uuid daily_question_id
+    uuid profile_id
   }
   POST_SHARE {
     uuid id
@@ -224,24 +236,28 @@ erDiagram
     uuid author_id
     uuid daily_question_id
     int waves_needed
+    timestamptz created_at
     timestamptz expires_at
     timestamptz kept_at
+    timestamptz removed_at
     boolean on_hold
   }
 ```
 
-Other Core tables: `notifications`, `push_subscriptions`, `blocks`, `mutes`, `reports`, `audit_log`, and the sign-in tables managed by Better Auth.
+Other Core tables: `notifications`, `push_subscriptions`, `blocks`, `mutes`, `reports`, `audit_log`, `circle_removals` (people who were removed), `files_to_delete`, and the sign-in tables managed by Better Auth.
 
-### 6.2 Four choices that matter later
+### 6.2 Five choices that matter later
 
 1. **People act through profiles, not accounts.** One account can later have a friends profile and a college profile without rebuilding anything. At first, everyone has one.
 2. **A post and its sharing are separate.** `POST` holds the content. `POST_SHARE` is that post inside one circle, with its own countdown, waves and comments. Sharing one photo with two circles never leaks comments from one to the other.
 3. **IDs are UUIDv7.** They are hard to guess and still sort by time.
 4. **Times are stored in UTC, and every circle has a time zone.** That time zone decides when the circle's day starts.
+5. **"Has answered" is saved separately from the answer.** `DAILY_ANSWER` holds only who answered which question. If an admin removes someone's answer, that person stays unlocked. It is cleared once the day has been counted.
 
 ### 6.3 Rules the database itself enforces
 - One daily question per circle per date.
 - One answer per person per daily question.
+- A day can be closed and counted only once.
 - One wave per person per post.
 - A handle belongs to one profile, ignoring capital letters.
 
@@ -250,6 +266,8 @@ Other Core tables: `notifications`, `push_subscriptions`, `blocks`, `mutes`, `re
 ## 7. The rules that make Ceao, Ceao
 
 The numbers here are agreed starting points. They are settings, not fixed code, so they can be adjusted. [Section 18](#18-agreed-choices) lists them all.
+
+**One clock for everything.** The rules below use our own `app_now()` instead of the database's `now()`. On the live site they are the same. In tests, `app_now()` gives the test's time, so we can jump to midnight or to a clock-change day. The job tool, pg-boss, has a test clock that follows along.
 
 ### 7.1 The day
 
@@ -274,7 +292,11 @@ sequenceDiagram
 - **Whose turn:** the member whose last turn was longest ago. New members join the line, and anyone can pause their turns.
 - **If they forget:** Ceao picks a question the circle has never had. Once the bank runs out, it picks the one asked longest ago.
 - **Days are not always 24 hours.** When clocks change, a day can last 23 or 25 hours. Opening and closing times are therefore calculated from the calendar date, never by adding 24 hours.
-- **Jobs can safely run twice.** The "one question per circle per date" rule means a repeated job changes nothing. If the server was down at midnight, it catches up when it returns.
+- **Only the database works out these times.** Node.js can hold different time zone data. In a test covering every time zone in 2027, they disagreed about midnight 75 times.
+- **New members join the back of the line.** Their joining time is saved as their first "last turn". Left empty, they would never be reached.
+- **Jobs can safely run twice.** The "one question per circle per date" rule means a repeated job changes nothing, and [section 7.4](#74-the-group-streak) protects the streak. If the server was down at midnight, it catches up when it returns.
+- **An answer that arrives after midnight doesn't count for yesterday.** Ceao keeps what was written and offers to share it as an ordinary post.
+- **A hurtful question can be dealt with.** Anyone can report it. An admin can replace it until someone has answered, and hide its words after that.
 
 ### 7.2 Answer before you see
 
@@ -283,10 +305,10 @@ The server decides whether today's answers are unlocked:
 ```sql
 -- $1 = daily question, $2 = the viewer's profile
 -- No row back means the viewer is not in this circle.
-SELECT now() >= dq.closes_at
+SELECT app_now() >= dq.closes_at
     OR EXISTS (
-         SELECT 1 FROM post_shares s
-         WHERE s.daily_question_id = dq.id AND s.author_id = $2
+         SELECT 1 FROM daily_answers a
+         WHERE a.daily_question_id = dq.id AND a.profile_id = $2
        ) AS unlocked
 FROM daily_questions dq
 JOIN circle_members m ON m.circle_id = dq.circle_id AND m.profile_id = $2
@@ -307,6 +329,32 @@ While locked, the server sends only who has answered:
 - No text, photo links, comments or previews are included, so there is nothing to uncover in the browser.
 - Live updates and push messages say "Maya answered", never the answer itself.
 - When the day closes, answers unlock for the whole circle, so missing a day isn't a punishment.
+- **Deleting your answer locks the others again** until you give a new one or the day closes.
+- **An answer goes only to the circle that was asked.** Otherwise a friend who is in two circles could read it early in the other one. To share it elsewhere, make a separate post.
+
+**One check for every route.** An answer can be kept while it is still locked for some friends. The album, the posts list, profiles, comments, waves and photo links must therefore all use the same check:
+
+```sql
+-- $1 = the circle, $2 = the viewer's profile
+-- Every post this person may see right now.
+SELECT s.id, s.post_id, s.kept_at
+FROM post_shares s
+JOIN circle_members m ON m.circle_id = s.circle_id AND m.profile_id = $2
+LEFT JOIN daily_questions dq ON dq.id = s.daily_question_id
+WHERE s.circle_id = $1
+  AND s.removed_at IS NULL
+  AND (s.kept_at IS NOT NULL OR s.expires_at > app_now())
+  -- New members see only what was shared after they joined.
+  AND (s.created_at >= m.joined_at OR s.author_id = $2)
+  -- Locked answers stay hidden, even when they have been kept.
+  AND (dq.id IS NULL OR s.author_id = $2 OR dq.closes_at <= app_now()
+       OR EXISTS (SELECT 1 FROM daily_answers a
+                  WHERE a.daily_question_id = dq.id AND a.profile_id = $2))
+  -- People who blocked each other don't see each other's posts.
+  AND NOT EXISTS (SELECT 1 FROM blocks b
+                  WHERE (b.blocker_id = $2 AND b.blocked_id = s.author_id)
+                     OR (b.blocker_id = s.author_id AND b.blocked_id = $2));
+```
 
 ### 7.3 Goodbye and waves
 
@@ -322,7 +370,7 @@ stateDiagram-v2
   Deleted --> [*]
 ```
 
-**How many waves?** One third of the other members, rounded up, with a minimum of one. The number is fixed when the post is shared, so someone joining later doesn't move the goal.
+**How many waves?** One third of the other members, rounded up, with a minimum of one. The number is fixed when the post is shared, so someone joining later doesn't move the goal. It only ever goes down: if friends leave, everyone left who can see the post is enough.
 
 | People in the circle | Waves needed |
 |---|---|
@@ -339,18 +387,29 @@ stateDiagram-v2
 -- 1. Lock the post, so a wave and the goodbye job can't collide.
 --    No row back means it has already said goodbye.
 SELECT author_id FROM post_shares
-WHERE id = $1 AND (kept_at IS NOT NULL OR expires_at > now())
+WHERE id = $1 AND removed_at IS NULL
+  AND (kept_at IS NOT NULL OR expires_at > app_now())
 FOR UPDATE;
 
 -- 2. Add the wave. Waving twice changes nothing.
 INSERT INTO waves (share_id, profile_id) VALUES ($1, $2)
 ON CONFLICT DO NOTHING;
 
--- 3. Keep the post if it now has enough waves.
-UPDATE post_shares SET kept_at = now()
-WHERE id = $1 AND kept_at IS NULL
-  AND (SELECT count(*) FROM waves WHERE share_id = $1) >= waves_needed;
+-- 3. Keep the post if it now has enough waves. If friends have left,
+--    everyone still here who was a member when it was shared is enough.
+UPDATE post_shares s SET kept_at = app_now()
+WHERE s.id = $1 AND s.kept_at IS NULL
+  AND (SELECT count(*) FROM waves WHERE share_id = $1) >= LEAST(
+        s.waves_needed,
+        GREATEST(1, (SELECT count(*) FROM circle_members m
+                     WHERE m.circle_id = s.circle_id
+                       AND m.profile_id <> s.author_id
+                       AND m.joined_at <= s.created_at)));
 ```
+
+- The server first checks that the friend may see the post, using the check in section 7.2, and isn't its author.
+- Step 3 also runs when someone leaves, because the waves already given may now be enough.
+- Friends who can't see the post because of a block are left out of the number in the same way.
 
 **Saying goodbye** happens twice, on purpose:
 1. **Hidden at once.** Every read ignores posts past their time, so a late job never shows an old post.
@@ -359,24 +418,54 @@ WHERE id = $1 AND kept_at IS NULL
 ```sql
 DELETE FROM post_shares WHERE id IN (
   SELECT id FROM post_shares
-  WHERE kept_at IS NULL AND expires_at <= now() AND NOT on_hold
+  WHERE kept_at IS NULL AND expires_at <= app_now() AND NOT on_hold
   ORDER BY expires_at LIMIT 500
   FOR UPDATE SKIP LOCKED
 ) RETURNING post_id;
 ```
 
-It then deletes any post no longer shared with a circle, along with its photos in storage.
+It then deletes any post no longer shared with a circle. **Photos need an extra step,** because storage and the database can't be changed together. In the same step that deletes the post, its photo files go onto a `files_to_delete` list. A job works through that list and retries until each file is gone. Once a week, storage is compared with the database to catch anything missed.
 
 **Details that are easy to get wrong**
 - You can't wave at your own post.
 - Taking back a wave doesn't remove a post that was already kept.
 - Authors can always delete their own post, even from the group album.
+- **When someone leaves a circle,** their fresh posts say goodbye as usual and their kept posts stay in the album. While leaving, they can choose "remove my posts too". They can also delete any of their posts later, from their own list.
 - A daily answer lasts 24 hours **or until the question closes, whichever is later**. Otherwise, on a 25-hour day, the first person to answer could be locked out again.
 - A reported post is put on hold until it is reviewed. Friends still stop seeing it on time.
+- **If its author deletes a reported post,** it disappears for everyone at once. Only reviewers can still see it, and it is erased when the report is closed.
 - Ceao can't stop screenshots. The app should say so honestly.
 
 ### 7.4 The group streak
 A day counts when at least half the members answer. The streak belongs to the circle, so nobody is named for breaking it.
+
+- **Who counts as a member:** people who were there when the day opened and are still there when it closes. Anyone who hasn't opened Ceao for 14 days is left out until they return. Only the date of their last visit is stored.
+- **Whose answers count:** everyone's, including people who joined during the day.
+
+Closing the day and adding to the streak happen in one step that can only work once:
+
+```sql
+-- $1 = the daily question whose time has passed
+WITH closed AS (
+  UPDATE daily_questions SET closed_at = app_now()
+  WHERE id = $1 AND closed_at IS NULL AND closes_at <= app_now()
+  RETURNING id, circle_id, local_date, opens_at
+), tally AS (
+  SELECT c.circle_id,
+    (SELECT count(*) FROM daily_answers a
+     WHERE a.daily_question_id = c.id) AS answers,
+    (SELECT count(*) FROM circle_members m
+     JOIN profiles p ON p.id = m.profile_id
+     WHERE m.circle_id = c.circle_id
+       AND m.joined_at <= c.opens_at
+       AND p.last_active_on > c.local_date - 14) AS members
+  FROM closed c
+)
+UPDATE circles
+SET streak_days = CASE WHEN t.answers > 0 AND t.answers * 2 >= t.members
+                       THEN streak_days + 1 ELSE 0 END
+FROM tally t WHERE circles.id = t.circle_id;
+```
 
 ### 7.5 Themes
 - A theme is a set of named values: colours, fonts, corner shapes, spacing, borders and motion. Components use the names, never fixed colours.
@@ -406,13 +495,13 @@ sequenceDiagram
   S-->>A: Ready to post
 ```
 
-- **Location and camera data are removed** from every photo.
+- **Location and camera data are removed** from every photo. The photo is turned the right way up **first**, because phones store its rotation in the same hidden data.
 - **The contents are checked, not the file name.** Files that aren't real images, or are unreasonably large, are rejected.
 - **Three sizes** are saved: thumbnail, feed and full screen.
 - **Storage is private.** The server gives out links that last 10 minutes, and only after checking who is asking.
 - **Image descriptions** are offered on every upload.
 - **iPhone HEIC photos** need testing on a real phone. The server's photo tool can't read HEIC in its standard build, so the app must send JPEG.
-- **Leftovers are cleaned up.** Uploads never attached to a post are deleted after a day.
+- **Leftovers are cleaned up.** Uploads that nothing uses are deleted after a day. Profile photos count as used, and so does anything else that points to a photo.
 
 ---
 
@@ -423,29 +512,42 @@ The app uses ordinary web requests for reading and writing, plus one live connec
 | Method and path | What it does |
 |---|---|
 | `POST /api/v1/circles` | Create a circle |
+| `GET /api/v1/circles/:id` | The circle and its members |
+| `PATCH /api/v1/circles/:id` | Change its name, theme or time zone, or cancel closing it |
+| `DELETE /api/v1/circles/:id` | Close the circle, with 7 days' notice |
 | `POST /api/v1/circles/:id/invites` | Make an invite link |
+| `DELETE /api/v1/circles/:id/invites/:inviteId` | Cancel an invite link |
 | `GET /api/v1/invites/:token` | See the circle's name and who invited you |
 | `POST /api/v1/invites/:token/accept` | Join a circle |
+| `PATCH /api/v1/circles/:id/members/:profileId` | Change a role, or pause your own turns |
 | `DELETE /api/v1/circles/:id/members/:profileId` | Leave, or remove a member |
+| `DELETE /api/v1/circles/:id/removals/:profileId` | Let a removed person join again |
 | `GET /api/v1/circles/:id/today` | Today's question, plus answers if unlocked |
+| `PUT` or `DELETE /api/v1/circles/:id/today/question` | Replace or hide today's question |
 | `PUT /api/v1/circles/:id/next-question` | Choose tomorrow's question, if it is your turn |
 | `GET /api/v1/circles/:id/posts` | The circle's posts, newest first |
 | `GET /api/v1/circles/:id/album` | Kept posts |
-| `POST /api/v1/posts` | Share a post or an answer with chosen circles |
-| `DELETE /api/v1/posts/:id` | Delete your own post |
+| `POST /api/v1/posts` | Share a post with chosen circles, or an answer with its own circle |
+| `DELETE /api/v1/posts/:id` | Delete your own post everywhere |
+| `DELETE /api/v1/shares/:id` | Remove a post from one circle |
 | `PUT` or `DELETE /api/v1/shares/:id/wave` | Wave, or take it back |
 | `GET` or `POST /api/v1/shares/:id/comments` | Read or add comments |
 | `DELETE /api/v1/comments/:id` | Delete a comment |
 | `POST /api/v1/media` | Ask to upload a photo |
 | `POST /api/v1/media/:id/complete` | Say the upload has finished |
 | `GET` or `PATCH /api/v1/me` | Your profile, theme and settings |
+| `GET /api/v1/me/posts` | All your own posts, including in circles you have left |
 | `GET /api/v1/notifications` | Your notifications |
 | `POST /api/v1/push-subscriptions` | Turn on push for this device |
-| `POST /api/v1/reports` | Report something |
+| `DELETE /api/v1/push-subscriptions/:id` | Turn off push for a device |
+| `POST /api/v1/reports` | Report a post, comment, question or person |
+| `GET /api/v1/reports` | See open reports. Reviewers only |
+| `PATCH /api/v1/reports/:id` | Decide on a report. Reviewers only |
 | `PUT` or `DELETE /api/v1/blocks/:profileId` | Block or unblock |
 | `PUT` or `DELETE /api/v1/mutes/:profileId` | Mute or unmute |
 | `POST /api/v1/me/export` | Download your data |
 | `DELETE /api/v1/me` | Delete your account |
+| `POST /api/v1/me/restore` | Undo that, within 3 days |
 
 **Conventions**
 - **Not a member? You get "not found".** Outsiders can't learn that a private circle exists.
@@ -476,15 +578,21 @@ The app uses ordinary web requests for reading and writing, plus one live connec
 |---|---|---|---|---|
 | Know the circle exists | No | Yes | Yes | n/a |
 | See today's answers | No | After answering | After answering | Own answer always |
-| See the album | No | Yes | Yes | Yes |
+| See posts and the album | No | Since joining | Since joining | Own posts always |
 | Wave and comment | No | Yes | Yes | Comment only |
 | Delete a post | No | No | Remove from the circle | Yes |
 | Invite people | No | Yes | Yes | n/a |
 | Remove members | No | No | Yes | n/a |
 | Change the circle's theme | No | No | Yes | n/a |
+| Replace or hide today's question | No | No | Yes | n/a |
+| Let a removed person back in | No | No | Yes | n/a |
+| Close the circle | No | No | With 7 days' notice | n/a |
 
 - **Admins get no special peek.** They answer first like everyone else.
-- **Leaving is immediate.** Someone who leaves or is removed loses access on their next request, and their live connection closes. Photo links already issued stop within 10 minutes.
+- **Leaving is immediate.** Someone who leaves or is removed loses access on their next request, and their live connection closes. Photo links already issued stop within 10 minutes. They keep only the list of their own posts, so they can still delete them.
+- **Removed means removed.** Removing someone cancels all of the circle's open invite links. A new link doesn't work for them until an admin lets them back in.
+- **New members start fresh.** They see posts and comments from after they joined, not the older album. This applies to admins too.
+- **Closing a circle takes 7 days.** Everyone is told, and can save their own photos or ask the admin to cancel.
 - **Blocking inside a shared circle** hides both people's posts and comments from each other. The circle isn't told.
 - **Follower counts** are never sent by the API, even when following arrives in the Public stage.
 
@@ -497,7 +605,7 @@ The app uses ordinary web requests for reading and writing, plus one live connec
 | Threat | Protection |
 |---|---|
 | Someone guesses their way into a circle | Membership checked on every request; unguessable IDs and invite codes |
-| A leaked invite link | Expires after 7 days, limited uses, can be cancelled, admins see who joined |
+| A leaked invite link | Expires after 7 days, limited uses, can be cancelled, stops when someone is removed, admins see who joined |
 | Stolen password | Strong password hashing, limits on attempts, two-step sign-in, "sign out everywhere" |
 | Stolen session | Secure cookies that page scripts can't read |
 | Harmful code in a post | Text is always shown as text; strict content security policy |
@@ -516,10 +624,11 @@ The app uses ordinary web requests for reading and writing, plus one live connec
 | A post that wasn't kept | Hidden at 24 hours, deleted within about an hour |
 | A kept post | Until its author or a circle admin removes it, or the circle closes |
 | Original photo upload | Deleted once clean copies are made |
-| A reported post | Until the report is resolved, visible only to reviewers |
+| A reported post | Until the report is resolved, visible only to reviewers, even if its author deletes it |
 | Server logs | 14 days, with no post text, photos or messages |
 | Backups | 14 days, so deleted items can remain in backups for up to that long |
-| A deleted account | Hidden at once, erased within 7 days, then gone from backups |
+| A deleted account | Hidden at once, can be undone for 3 days, erased within 7 days, then gone from backups. Anything under an open report is erased when the report closes |
+| The list of deletions, removals and blocks | 14 days, the same as backups, with IDs only |
 
 ### 12.3 Privacy promises
 - No adverts, no third-party trackers and no selling of data.
@@ -680,14 +789,14 @@ Posts that say goodbye keep storage small, because most photos are deleted.
 
 | What | How |
 |---|---|
-| The day, turns, waves, goodbye, streaks | Rule tests with a controllable clock, including both clock-change days |
+| The day, turns, waves, goodbye, streaks | Rule tests with a controllable clock that the database follows too, including both clock-change days |
 | Two things happening at once | Tests on real PostgreSQL, because PGlite allows only one connection |
 | Privacy | Every route is tried as an outsider, a member, a former member and a blocked person |
 | Locked answers | Tests search every response, live message and push for hidden text |
 | Main journeys | Playwright: join, answer, unlock, wave, keep |
 | Themes | Contrast checks and screenshots for all five |
 
-The privacy tests list every route automatically, so a new route without a test fails the build.
+The privacy tests list every route automatically, so a new route without a test fails the build. [eval.md](eval.md) lists every check and its target, and [edge-case.md](edge-case.md) lists the unusual situations that need a test.
 
 ### Releasing
 1. Every change runs type checks, tests and a build on GitHub.
@@ -704,7 +813,8 @@ The privacy tests list every route automatically, so a new route without a test 
 - A nightly database backup, stored with a different provider, kept for 14 days.
 - Kept photos copied to a second storage location, with deletions applied there within 14 days.
 - **A restore is practised** before friends rely on it, then every few months.
-- After a restore, the goodbye and account deletion jobs run **before** the site reopens, so deleted posts don't come back.
+- **A list of changes is kept outside the database:** deletions, removals, blocks and cancelled invites, with IDs only, for as long as the backups are kept. Without it, a restore would bring back anything deleted after the backup was made.
+- After a restore, and **before** the site reopens, that list is replayed, the goodbye and account deletion jobs run, and everyone is signed out.
 
 ---
 
@@ -766,6 +876,14 @@ Agreed on 20 December 2026. Each can still be changed before building starts.
 8. Authors can **remove their own posts** from the group album.
 9. The minimum age is **18** for the first stage.
 10. Chat starts as **ordinary, not end-to-end encrypted**, and the app says so.
+11. New members see only posts shared **after they joined**.
+12. When someone leaves, their kept posts **stay in the album** unless they choose to remove them.
+13. An admin can **close a circle with 7 days' notice**.
+14. Deleting your answer while the question is open **locks the others again**.
+15. An answer that arrives after midnight **doesn't count for yesterday**. It can be shared as an ordinary post.
+16. Friends away for **14 days** don't count towards the streak until they return.
+17. A deleted account can be **restored for 3 days**.
+18. Ceao uses **no paid AI**.
 
 **Still open:** how running costs are paid without adverts. Optional paid themes are one idea. At friends size this is about $13 a month, so it can wait.
 

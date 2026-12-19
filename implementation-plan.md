@@ -4,6 +4,7 @@
 **Date:** 20 December 2026
 **Based on:** [problem-statement.md](problem-statement.md) and [architecture.md](architecture.md)
 **Covers:** what to build, in which order, and how we know each part works
+**Goes with:** [edge-case.md](edge-case.md) for unusual situations and [eval.md](eval.md) for the checks at the end of each phase
 
 ---
 
@@ -53,6 +54,8 @@ flowchart TB
 
 ### A phase is finished when
 - [ ] Every "Done when" point in the phase is met
+- [ ] The phase's checks in section 8 of [eval.md](eval.md) pass
+- [ ] Every High case for the phase in [edge-case.md](edge-case.md) passes
 - [ ] All automatic checks pass, on this PC and on GitHub
 - [ ] Every new route has been tried as an outsider, a member and a former member, and as a blocked person from Phase 9
 - [ ] It works at phone width, with a keyboard and with larger text
@@ -123,7 +126,7 @@ flowchart TB
 - [ ] The server, with a health check that tests the database and job queue
 - [ ] PGlite for local data, with numbered database migrations
 - [ ] Background jobs with pg-boss, using its official PGlite support
-- [ ] A **controllable clock**, so tests can jump to midnight, or to a clock-change day
+- [ ] A **controllable clock**, so tests can jump to midnight, or to a clock-change day. The database and the job tool must follow it too, through `app_now()` and pg-boss's own test clock
 - [ ] Replaceable connectors for photos, email and push. On this PC, photos go to a folder and emails print to the screen
 - [ ] An empty app that opens in the browser and talks to the server
 - [ ] Theme values in place from the first button, with one theme
@@ -143,7 +146,7 @@ These can be tried with free plans in a short rehearsal, then switched off. They
 
 **Done when**
 - One command starts Ceao on this PC, with nothing but Node.js installed.
-- A test job scheduled for "tomorrow" runs when the clock is moved forward.
+- A test job scheduled for "tomorrow" runs when the clock is moved forward, and the database agrees on the time.
 - Adding a route without a permission test makes the checks fail.
 
 ---
@@ -176,18 +179,22 @@ These can be tried with free plans in a short rehearsal, then switched off. They
 **Goal:** a private place for up to 15 friends.
 
 **Build**
-- [ ] Create a circle with a name and time zone
+- [ ] Create a circle with a name and time zone, and change them later
 - [ ] Invite links that expire after 7 days, have limited uses and can be cancelled
 - [ ] A join screen that shows the circle's name and who invited you, and nothing else
-- [ ] A member list, with member and admin roles
+- [ ] A member list, with member and admin roles that can be changed
+- [ ] The date each person joined, because new members will see only what comes after it
 - [ ] Leave a circle, or remove a member
+- [ ] Removing someone cancels all open invite links, and only an admin can let that person back in
+- [ ] Closing a circle, with 7 days' notice to everyone and a way to cancel
 - [ ] What happens when the last admin leaves: the longest-standing member becomes admin
 - [ ] Switching between circles
 
 **Done when**
 - A second test person can join from a link, and a 16th person is refused, even if two people join at the same moment.
 - An outsider gets "not found" for everything about the circle.
-- A removed member loses access on their very next request.
+- A removed member loses access on their very next request, and can't return with an old or new link until an admin allows it.
+- Closing a circle tells everyone, and nothing is deleted before the 7 days are over.
 
 ---
 
@@ -198,14 +205,18 @@ These can be tried with free plans in a short rehearsal, then switched off. They
 **Build**
 - [ ] The 70 questions from [daily-questions.md](daily-questions.md), loaded as the question bank. The 43 text questions are used first. The 15 photo questions join in Phase 5, and the 12 voice and vote questions in Phase 13
 - [ ] The daily cycle: close yesterday, open today, choose who picks tomorrow
-- [ ] Opening and closing times calculated from the calendar date in the circle's time zone
-- [ ] Taking turns: longest-waiting member first, with a way to pause your turns
+- [ ] Opening and closing times calculated from the calendar date in the circle's time zone, always by the database
+- [ ] Taking turns: longest-waiting member first, with a way to pause your turns. New members join the back of the line
 - [ ] A screen to write or pick tomorrow's question
 - [ ] If they forget, Ceao picks one the circle hasn't had
+- [ ] Admins can replace today's question until someone has answered, and hide its words after that
 - [ ] Posts and their sharing to circles, as separate tables
-- [ ] The lock, using the query in section 7.2 of the architecture
+- [ ] The lock, as **one shared check** used by every route that shows a post, from section 7.2 of the architecture
+- [ ] "Has answered" saved separately from the answer. Deleting your own answer locks the others again
+- [ ] Answers that arrive after midnight are kept as a draft, to share as an ordinary post
+- [ ] New members see only what was shared after they joined
 - [ ] "Maya and Jo have answered" while locked
-- [ ] The group streak, counted when at least half the circle answers
+- [ ] The group streak, counted when at least half the circle answers, leaving out anyone away for 14 days. Closing the day and counting it happen in one step
 - [ ] Expired answers hidden from every screen from day one
 
 **Done when**
@@ -214,9 +225,9 @@ These can be tried with free plans in a short rehearsal, then switched off. They
 - While locked, hidden answers appear in **no** response, log or live message.
 - When the day closes, everyone can see the answers.
 - The first person to answer on a 25-hour day isn't locked out before it ends.
-- Running the daily job twice changes nothing.
-
-**Decide here:** what happens if you delete your answer while the question is open. Suggested: the answers lock again until you give a new one.
+- Running the daily job twice changes nothing, including the streak.
+- Someone who joins gets a turn within one full round.
+- Someone who joins at noon can't see the morning's answers, even after answering.
 
 ---
 
@@ -225,19 +236,21 @@ These can be tried with free plans in a short rehearsal, then switched off. They
 **Goal:** share everyday life, not only answers.
 
 **Build**
-- [ ] The photo journey: shrink on the phone, upload privately, check, strip location data, save three sizes
+- [ ] Take a photo with the device's camera, or choose one already on the phone, tablet or computer
+- [ ] The photo journey: shrink on the device, upload privately, check, turn the right way up, strip location data, save three sizes
 - [ ] Photo answers to the daily question
 - [ ] Ordinary posts with text, one photo or several
 - [ ] Choosing which circles see each post
 - [ ] Image descriptions offered on every upload
 - [ ] The circle's posts, newest first, loaded in pages
 - [ ] Profile photos
-- [ ] Deleting your own post everywhere it was shared
+- [ ] Deleting your own post everywhere it was shared, or from one circle only
 - [ ] Drafts saved on the device, and safe retries on a weak connection
-- [ ] Removal of uploads that were never used
+- [ ] Removal of uploads that were never used. Profile photos count as used
 
 **Done when**
-- A photo taken with location turned on has no location data after upload.
+- A photo taken with location turned on has no location data after upload, and is the right way up.
+- Profile photos are still there after the clean-up has run.
 - A fake image, a huge image and a renamed file are all refused politely.
 - Sharing one post with two circles never shows either circle the other's activity.
 - Photo links stop working after 10 minutes, and are never given out for a locked answer.
@@ -252,11 +265,13 @@ These can be tried with free plans in a short rehearsal, then switched off. They
 
 **Build**
 - [ ] Wave and un-wave, with the count visible to the circle
-- [ ] Waves needed: one third of the other members, rounded up, fixed when the post is shared
+- [ ] Waves needed: one third of the other members, rounded up, fixed when the post is shared. The number goes down if friends leave and it could no longer be reached
 - [ ] Keeping a post as one all-or-nothing step, as in section 7.3 of the architecture
 - [ ] A clear countdown on each post
 - [ ] The goodbye job, every five minutes, removing posts, comments, waves and photos
-- [ ] The group album of kept posts
+- [ ] A "files to delete" list that is retried until every photo file is gone, and a weekly comparison of storage with the database
+- [ ] The group album of kept posts, using the same shared check as Phase 4
+- [ ] A list of all your own posts, including in circles you have left, and "remove my posts too" when leaving
 - [ ] Your own kept posts on your profile, showing visitors only what they may already see
 - [ ] Comments on posts, with deletion by their author or a circle admin
 - [ ] Circle admins can remove a post from their circle
@@ -266,7 +281,9 @@ These can be tried with free plans in a short rehearsal, then switched off. They
 - On real PostgreSQL, many people waving at the same moment never miscount.
 - A wave arriving as the post expires either keeps it or is refused, never half of each.
 - An expired post disappears on time even when the goodbye job is switched off.
-- After the job runs, the post's photos are gone from storage too.
+- After the job runs, the post's photos are gone from storage too, even if the server stopped halfway.
+- An answer kept while it is still locked doesn't appear in the album, on a profile or through its comments.
+- In a circle of 9 that shrinks to 3 people, a post can still be kept.
 - You can't wave at your own post, and you can always delete it, even from the album.
 
 **Checkpoint:** the main journey is now complete. Use it for a few days on this PC, with test friends, before polishing.
@@ -308,6 +325,7 @@ These can be tried with free plans in a short rehearsal, then switched off. They
 - [ ] Push notifications, asked for at a sensible moment and never on the first visit
 - [ ] iPhone instructions for adding Ceao to the home screen
 - [ ] Quiet hours, and a choice of which notifications to receive
+- [ ] Turning off push for a device, which also happens at sign-out
 
 **Done when**
 - A new answer appears on a second device within about two seconds.
@@ -326,18 +344,19 @@ Push is tested here on this PC, and on real phones once Ceao has a secure web ad
 
 **Build**
 - [ ] Block and mute
-- [ ] Report a post, comment or person, with the content held for review
+- [ ] Report a post, comment, question or person, with the content held for review. If the author deletes it, only reviewers can still see it until the report is closed
 - [ ] A simple review page for you, with a record of every action taken
 - [ ] Two-step sign-in with recovery codes
 - [ ] Download your data
-- [ ] Delete your account: hidden at once, erased within 7 days
+- [ ] Delete your account: hidden at once, can be undone for 3 days, erased within 7 days
+- [ ] A small list of deletions, removals and blocks kept outside the database, with IDs only, ready for Phase 10
 - [ ] Limits on posting, commenting, inviting and reporting
 - [ ] Plain-language privacy page and rules. They say clearly that screenshots can't be prevented and that Ceao's operator could technically read posts
 - [ ] A full security review, going through every threat in section 12.1 of the architecture
 
 **Done when**
 - Two people who blocked each other in the same circle no longer see each other's posts or comments.
-- A reported post disappears for friends on time but stays available for review.
+- A reported post disappears for friends on time but stays available for review, even if its author deletes it.
 - Deleting an account removes its posts, photos, comments and waves, including from albums.
 - The download contains everything the person created.
 - The security review has no serious problem left open.
@@ -361,13 +380,14 @@ Push is tested here on this PC, and on real phones once Ceao has a secure web ad
 - [ ] Secure web address, and email that doesn't land in spam
 - [ ] Automatic release when `main` passes its checks, with a quick way back to the previous version
 - [ ] Nightly database backups with a different provider, kept for 14 days, and a second copy of kept photos
+- [ ] A restore that replays the list from Phase 9 and signs everyone out before reopening
 - [ ] Alerts for: site down, late jobs, posts overdue for deletion, failed backups
 - [ ] Written steps for "it's broken, what do I do?"
 
 **Done when**
 - Join, answer, unlock, wave and keep all work on real iPhone and Android phones over mobile data.
 - A push notification arrives on both.
-- A backup has been **restored in practice**, and posts that had said goodbye did not come back.
+- A backup has been **restored in practice**. Expired posts, deleted accounts and removed members did not come back.
 - Switching the server off triggers an alert to you.
 - A release can be undone in a few minutes.
 
@@ -483,6 +503,14 @@ Each choice in section 18 of the architecture has a phase where it is built and 
 | 8 | Authors can remove posts from the album | 6 | Delete a kept post and check its photos are gone |
 | 9 | Minimum age is 18 | 2 | One setting, checked by the server |
 | 10 | Chat isn't end-to-end encrypted, and says so | 12 | Wording checked before release |
+| 11 | New members see only what came after they joined | 4, 6 | Try every screen as someone who joined at noon |
+| 12 | Kept posts stay when their author leaves, unless removed | 6 | Leave twice, once with each choice |
+| 13 | Closing a circle takes 7 days | 3 | Move the clock to day 6 and day 7 |
+| 14 | Deleting your answer locks the others again | 4 | Answer, look, delete, and look again |
+| 15 | Late answers don't count for yesterday | 4 | Send one second after midnight |
+| 16 | Friends away for 14 days don't count | 4 | Tests on days 13, 14 and 15 |
+| 17 | A deleted account can be restored for 3 days | 9 | Tests just before and just after |
+| 18 | No paid AI | All | No AI service in the list of addresses the app contacts |
 
 ---
 
@@ -506,7 +534,6 @@ Each choice in section 18 of the architecture has a phase where it is built and 
 | Question | Needed by | Suggestion |
 |---|---|---|
 | Do the sketched screens feel right? | End of Phase 0 | n/a |
-| If you delete your answer, do the others lock again? | Phase 4 | Yes |
 | Which friends will test it, and on which phones? | Phase 5 | At least one iPhone and one Android |
 | Should themes change the question's wording? | Phase 7 | Try it in one theme first |
 | Which domain name, and which email service? | Phase 10 | Decide shortly before |

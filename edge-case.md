@@ -1,6 +1,6 @@
 # Ceao: edge cases
 
-**Status:** draft for review; suggestions are marked below
+**Status:** the gaps in section 2 and the decisions in section 3 were agreed on 20 December 2026. The other cases are suggestions unless marked
 **Date:** 20 December 2026
 **Based on:** [architecture.md](architecture.md), [implementation-plan.md](implementation-plan.md) and [daily-questions.md](daily-questions.md)
 **Covers:** unusual situations, what Ceao should do in each, and when to build it
@@ -11,8 +11,8 @@
 ## 1. In short
 
 - **253 cases for the first version,** grouped by topic, plus a shorter list for later stages.
-- **16 of them are gaps in our current documents.** They are in [section 2](#2-gaps-to-fix-in-the-current-design), because fixing them now is much cheaper than later.
-- **7 need your decision.** They are in [section 3](#3-decisions-for-you), each with a suggestion.
+- **16 gaps were found in our own documents.** They are in [section 2](#2-gaps-found-and-fixed), and their fixes are now in the architecture and the plan.
+- **7 decisions were agreed.** They are in [section 3](#3-decisions-agreed).
 - **This list will grow.** No list can hold every case. When something new turns up, add it here first, then write a test for it.
 
 ### How to read the tables
@@ -20,7 +20,7 @@
 | Column | Meaning |
 |---|---|
 | **ID** | A fixed name, used for the matching test. IDs are never reused |
-| **What Ceao should do** | Cases marked *(agreed)* repeat a rule already in our documents. **All others are suggestions** |
+| **What Ceao should do** | Cases marked *(agreed)* repeat a rule in our documents, and so do cases that point to a gap or a decision. **All others are suggestions** |
 | **Phase** | When it must work, from the [implementation plan](implementation-plan.md) |
 | **Level** | How bad it is if we get it wrong |
 
@@ -49,17 +49,17 @@
 
 ---
 
-## 2. Gaps to fix in the current design
+## 2. Gaps found and fixed
 
-These came from comparing the documents with each other. Those marked **tested** were tried on this PC on 20 December 2026. The rest come from reading the documents closely.
+These came from comparing the documents with each other. Those marked **tested** were tried on this PC on 20 December 2026. The rest come from reading the documents closely. **All 16 fixes are now in [architecture.md](architecture.md) and [implementation-plan.md](implementation-plan.md).** They are fixed on paper: the code still has to be written and tested.
 
-| # | Gap | Why it matters | Suggested fix | Phase |
+| # | Gap | Why it mattered | Agreed fix | Phase |
 |---|---|---|---|---|
 | **G1** | **A locked answer can appear in the album.** If friends wave enough to keep an answer the same day, the album shows it to people who haven't answered yet. **Tested.** | Breaks "answer before you see" | One shared lock check, used by every route that shows a post: today, posts, album, profile, comments, waves and photo links | 4, 6 |
 | **G2** | **New members can see the whole old album,** and any member can invite. | Friends shared those moments with the old group only | See decision 1 | 3, 6 |
 | **G3** | **A removed person can come back** with an invite link that is still valid. | Removing someone must mean something | Removing a person cancels the circle's open links. Only an admin can let them back in | 3 |
 | **G4** | **Nothing says what happens to your posts when you leave a circle.** | Content stays behind that its owner can no longer reach | See decision 2 | 3, 6 |
-| **G5** | **A post can become impossible to keep.** In a circle of 9 it needs 3 waves. If the circle shrinks to 3 people, only 2 can wave. | Unfair, and confusing to see | Need the number fixed at sharing, or everyone else still in the circle, whichever is smaller | 6 |
+| **G5** | **A post can become impossible to keep.** In a circle of 9 it needs 3 waves. If the circle shrinks to 3 people, only 2 can wave. | Unfair, and confusing to see | Need the number fixed at sharing, or every friend left who can see the post, whichever is smaller | 6 |
 | **G6** | **New members might never get a turn.** With no "last turn" saved, the database puts them behind everyone, every day. **Tested.** | New friends feel left out | Save the joining time as their first "last turn" | 4 |
 | **G7** | **Running the daily job twice counts the streak twice.** The "one question per date" rule doesn't protect the streak. **Tested:** 4 became 6 instead of 5. | The plan promises that running twice changes nothing | Close the day and add to the streak in one step that only works once. **Tested:** stays at 5 | 4 |
 | **G8** | **The database and Node.js can disagree about midnight.** Their time zone data differed by an hour for Havana on 73 days of 2027, and they chose different midnights on 2 days when midnight happens twice. **Tested.** | A question could open or close an hour wrong | Work out every opening and closing time in one place, the database | 4 |
@@ -74,9 +74,9 @@ These came from comparing the documents with each other. Those marked **tested**
 
 ---
 
-## 3. Decisions for you
+## 3. Decisions agreed
 
-| # | Question | Suggestion | Needed by |
+| # | Question | Agreed answer | Needed by |
 |---|---|---|---|
 | **1** | Can new members see posts shared **before** they joined? | **No.** They see everything from the moment they join. It keeps the promise "I know who can see what I post" | Phase 3 |
 | **2** | What happens to your posts when you leave a circle? | Fresh posts say goodbye as usual. Kept posts stay in the album. When leaving, you can choose "remove my posts too", and you can still delete them later from your own list | Phase 3 |
@@ -86,7 +86,7 @@ These came from comparing the documents with each other. Those marked **tested**
 | **6** | Should friends who have stopped using Ceao count towards the streak? | **No.** After 14 days away they aren't counted until they return. Otherwise a few quiet friends make the streak impossible | Phase 4 |
 | **7** | Can you change your mind after deleting your account? | **Yes, for 3 days.** It is hidden at once, and still erased within the agreed 7 days | Phase 9 |
 
-The tables below assume the suggestions. If you choose differently, the matching rows change.
+They are also choices 11 to 17 in section 18 of the architecture. Any of them can still change before its phase is built.
 
 ---
 
@@ -209,9 +209,9 @@ The tables below assume the suggestions. If you choose differently, the matching
 | ANS-07 | An answer contains only invisible characters | Refuse it. Tested: the usual "remove spaces" step misses these | 4 | Medium |
 | ANS-08 | Answers sent from a phone and a laptop together | The first counts. The second is refused, but its text isn't lost | 4 | Medium |
 | ANS-09 | An admin removes someone's answer | They stay unlocked and can't be forced to answer again. "Has answered" must be saved separately from the answer | 6 | Medium |
-| ANS-10 | Someone joins during the day | They can answer today's question. Earlier days follow decision 1 | 4 | Medium |
+| ANS-10 | Someone joins during the day | They can answer today's question, but they see only answers shared after they joined. See decision 1 | 4 | Medium |
 | ANS-11 | Someone is removed and invited back the same day | Their earlier answer still counts, with one answer per person | 4 | Low |
-| ANS-12 | An answer is also sent to another circle, where a mutual friend hasn't answered yet | Answers go only to their own circle. To share elsewhere, make a separate post | 5 | High |
+| ANS-12 | An answer is also sent to another circle, where a mutual friend hasn't answered yet | Answers go only to their own circle *(agreed)*. To share elsewhere, make a separate post | 5 | High |
 | ANS-13 | A friend repeats an answer in an ordinary post, or sends a screenshot | Ceao can't prevent it, and says so *(agreed for screenshots)* | 9 | Low |
 | ANS-14 | The only other person to answer is someone you blocked | Show "nobody else yet", without mentioning them | 9 | Medium |
 
@@ -306,7 +306,7 @@ The tables below assume the suggestions. If you choose differently, the matching
 | WAV-13 | The server stops between deleting a post and its photos | Finish the job on restart. See **G12** | 6 | High |
 | WAV-14 | An author deletes a kept post that friends love | The author decides *(agreed)*. It disappears without an announcement | 6 | Medium |
 | WAV-15 | An admin removes someone's post | Tell the author privately | 6 | Medium |
-| WAV-16 | Someone joins after a post was shared | The number doesn't go up *(agreed)* | 6 | Low |
+| WAV-16 | Someone joins after a post was shared | The number doesn't go up *(agreed)*, and they can't see or wave at that post | 6 | Low |
 | WAV-17 | We change how many waves are needed | Only new posts use the new number | 6 | Low |
 | WAV-18 | A post was kept by someone who has since left | See decision 2 | 6 | High |
 | WAV-19 | The album grows to thousands of photos | Load in pages, grouped by month | 6 | Medium |
@@ -483,7 +483,7 @@ A starting list. Each phase gets its own full table when its turn comes.
 
 ## 22. Using this list while building
 
-1. **At the start of a phase,** read its cases and the gaps in section 2.
+1. **At the start of a phase,** read its cases and the matching gaps in section 2.
 2. **While building,** give each High and Medium case a test with the same ID, such as `DAY-02 opens at 01:00 when midnight is missing`.
 3. **Before finishing,** every High case must pass. A Medium case may wait only if you agree and it is written down. Low cases can wait.
 4. **When a new problem appears,** add a row first, then a test that fails, then the fix.
