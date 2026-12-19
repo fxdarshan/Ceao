@@ -1,11 +1,9 @@
 # Ceao: problem statement
 
-**Status:** draft for discussion
+**Status:** core ideas agreed; a few questions still open (section 10)
 **Date:** 20 December 2026
 **Covers:** the problem, the people who have it, and the features worth learning from
 **Does not cover:** schedule, screens, technology or build order
-
-Items marked *(proposed)* are ideas from brainstorming that have not been agreed yet.
 
 ---
 
@@ -266,8 +264,8 @@ These are the best features above, grouped by what people are trying to do. It i
 
 Copying every feature would only produce another crowded app. These ideas are what would make the combination feel like Ceao.
 
-1. **Friends come first.** Friends and public content are never mixed in the same feed without the person choosing it. *(proposed)*
-2. **A personality you choose.** Five themes change how Ceao feels:
+1. **Friends come first.** Friends and public content are never mixed in the same feed without the person choosing it.
+2. **A personality you choose.** Each person picks a theme for their profile, and friends see it when they visit. Each group can have its own theme too. There are five:
 
    | Theme | Feeling |
    |---|---|
@@ -277,9 +275,9 @@ Copying every feature would only produce another crowded app. These ideas are wh
    | **Chaotic** | Loud, messy and full of energy |
    | **Stylish** | Elegant, minimal and confident |
 
-3. **A daily question.** One small prompt a day, so nobody has to think of something to post. *(proposed)*
-4. **Posts that say goodbye.** "Ceao" sounds like *ciao*, which means both hello and goodbye. Posts fade after 24 hours unless friends "wave" to keep them. *(proposed)*
-5. **Memories that belong to the group.** Kept posts become a shared album. *(proposed)*
+3. **A daily question.** One small prompt a day, so nobody has to think of something to post. It stays open all day, and you see your friends' answers after sharing yours.
+4. **Posts that say goodbye.** "Ceao" sounds like *ciao*, which means both hello and goodbye. Posts fade after 24 hours unless friends "wave" to keep them.
+5. **Memories that belong to the group.** Kept posts become a shared album.
 
 ---
 
@@ -310,15 +308,22 @@ Ceao solves the problem if people can honestly say:
 
 ---
 
-## 10. Open questions
+## 10. Decisions and open questions
 
-1. Are the daily question and the "goodbye" posts part of Ceao's identity?
-2. Should like and follower counts be public, private or absent?
-3. Should Ceao ever carry adverts? If not, how would its costs be paid?
-4. How large can a close-friends circle be before it stops feeling close?
-5. What is the minimum age?
-6. Do themes apply to a person's own view, their profile, their groups, or all three?
-7. Which features in section 6 matter most to the first group of friends?
+### Agreed
+- The daily question and the "goodbye" posts are part of Ceao's identity.
+- Friends' posts and public content stay separate unless a person chooses to mix them.
+- Posts that friends keep become a shared group album.
+- Themes apply to profiles and to groups.
+- Follower counts are not shown publicly.
+- Ceao carries no adverts.
+
+### Still open
+1. Should the number of waves on a post be visible to everyone, only to its author, or to nobody?
+2. How will running costs be paid without adverts?
+3. How large can a close-friends circle be before it stops feeling close? About 15 people is the starting suggestion.
+4. What is the minimum age?
+5. Which features in section 6 matter most to the first group of friends?
 
 ---
 
