@@ -1,6 +1,6 @@
 # Ceao: architecture
 
-**Status:** first draft for review
+**Status:** design choices agreed on 20 December 2026; how to pay for running costs is still open
 **Date:** 20 December 2026
 **Based on:** [problem-statement.md](problem-statement.md) and [daily-questions.md](daily-questions.md)
 **Covers:** how Ceao is put together, the rules it must enforce, and how it can grow
@@ -249,7 +249,7 @@ Other Core tables: `notifications`, `push_subscriptions`, `blocks`, `mutes`, `re
 
 ## 7. The rules that make Ceao, Ceao
 
-Numbers marked **(assumed)** are my suggestions. They are settings, not fixed code. [Section 18](#18-assumptions-to-confirm) lists them all.
+The numbers here are agreed starting points. They are settings, not fixed code, so they can be adjusted. [Section 18](#18-agreed-choices) lists them all.
 
 ### 7.1 The day
 
@@ -270,7 +270,7 @@ sequenceDiagram
   Note over J: Midnight again, and the cycle repeats
 ```
 
-- **The day runs midnight to midnight in the circle's time zone (assumed).** The push notification waits until morning and respects quiet hours.
+- **The day runs midnight to midnight in the circle's time zone.** The push notification waits until morning and respects quiet hours.
 - **Whose turn:** the member whose last turn was longest ago. New members join the line, and anyone can pause their turns.
 - **If they forget:** Ceao picks a question the circle has never had. Once the bank runs out, it picks the one asked longest ago.
 - **Days are not always 24 hours.** When clocks change, a day can last 23 or 25 hours. Opening and closing times are therefore calculated from the calendar date, never by adding 24 hours.
@@ -306,7 +306,7 @@ While locked, the server sends only who has answered:
 
 - No text, photo links, comments or previews are included, so there is nothing to uncover in the browser.
 - Live updates and push messages say "Maya answered", never what she said.
-- When the day closes, answers unlock for the whole circle **(assumed)**, so missing a day isn't a punishment.
+- When the day closes, answers unlock for the whole circle, so missing a day isn't a punishment.
 
 ### 7.3 Goodbye and waves
 
@@ -322,7 +322,7 @@ stateDiagram-v2
   Deleted --> [*]
 ```
 
-**How many waves?** One third of the other members, rounded up, with a minimum of one **(assumed)**. The number is fixed when the post is shared, so someone joining later doesn't move the goal.
+**How many waves?** One third of the other members, rounded up, with a minimum of one. The number is fixed when the post is shared, so someone joining later doesn't move the goal.
 
 | People in the circle | Waves needed |
 |---|---|
@@ -376,7 +376,7 @@ It then deletes any post no longer shared with a circle, along with its photos i
 - Ceao can't stop screenshots. The app should say so honestly.
 
 ### 7.4 The group streak
-A day counts when at least half the members answer **(assumed)**. The streak belongs to the circle, so nobody is named for breaking it.
+A day counts when at least half the members answer. The streak belongs to the circle, so nobody is named for breaking it.
 
 ### 7.5 Themes
 - A theme is a set of named values: colours, fonts, corner shapes, spacing, borders and motion. Components use the names, never fixed colours.
@@ -473,7 +473,7 @@ The app uses ordinary web requests for reading and writing, plus one live connec
 | See the album | No | Yes | Yes | Yes |
 | Wave and comment | No | Yes | Yes | Comment only |
 | Delete a post | No | No | Remove from the circle | Yes |
-| Invite people | No | Yes **(assumed)** | Yes | n/a |
+| Invite people | No | Yes | Yes | n/a |
 | Remove members | No | No | Yes | n/a |
 | Change the circle's theme | No | No | Yes | n/a |
 
@@ -528,7 +528,7 @@ The app uses ordinary web requests for reading and writing, plus one live connec
 | **Groups** | Admin tools, written rules, report queue, appeal route |
 | **Public** | Trained reviewers, automated checks for illegal images, spam defence, age checks, legal review for each country served |
 
-The minimum age is still undecided, so it is a single setting. Choosing under 18 adds legal duties in many countries and should be checked with a professional.
+The minimum age is 18 for the first stage, held as a single setting. Lowering it later, for example to include younger students, adds legal duties in many countries and should be checked with a professional.
 
 ---
 
@@ -746,9 +746,9 @@ Add a piece only when its sign appears.
 
 ---
 
-## 18. Assumptions to confirm
+## 18. Agreed choices
 
-I chose these so the design could be complete. Each is a setting or an easy change now.
+Agreed on 20 December 2026. Each can still be changed before building starts.
 
 1. **Core** contains: accounts, circles, the daily question with photo or text answers, posts, waves, the 24-hour goodbye, the group album, comments, the group streak and all five themes.
 2. A post needs waves from **one third** of the other members to be kept.
@@ -758,9 +758,10 @@ I chose these so the design could be complete. Each is a setting or an easy chan
 6. A streak day needs answers from **half** the circle.
 7. Circles hold up to **15** people, and any member can invite.
 8. Authors can **remove their own posts** from the group album.
-9. The minimum age is **undecided**; 18 is the suggestion for the first stage.
-10. Chat starts as **ordinary, not end-to-end encrypted**.
-11. How costs are paid without adverts is **undecided**; optional paid themes are one idea.
+9. The minimum age is **18** for the first stage.
+10. Chat starts as **ordinary, not end-to-end encrypted**, and the app says so.
+
+**Still open:** how running costs are paid without adverts. Optional paid themes are one idea. At friends size this is about $13 a month, so it can wait.
 
 ---
 

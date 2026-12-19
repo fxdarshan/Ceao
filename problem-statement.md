@@ -1,6 +1,6 @@
 # Ceao: problem statement
 
-**Status:** core ideas agreed; a few questions still open (section 10)
+**Status:** core ideas agreed; one question still open (section 10)
 **Date:** 20 December 2026
 **Covers:** the problem, the people who have it, and the features worth learning from
 **Does not cover:** schedule, screens, technology or build order
@@ -318,13 +318,15 @@ Ceao solves the problem if people can honestly say:
 - Themes apply to profiles and to groups.
 - Follower counts are not shown publicly.
 - Ceao carries no adverts.
+- The number of waves on a post is visible to the circle it was shared with.
+- A close-friends circle holds up to 15 people.
+- The minimum age is 18 for the first stage.
+- The first version contains: accounts, circles, the daily question with photo or text answers, posts, waves, the 24-hour goodbye, the group album, comments, the group streak and all five themes.
+
+The detailed rules are in [architecture.md](architecture.md), section 18.
 
 ### Still open
-1. Should the number of waves on a post be visible to everyone, only to its author, or to nobody?
-2. How will running costs be paid without adverts?
-3. How large can a close-friends circle be before it stops feeling close? About 15 people is the starting suggestion.
-4. What is the minimum age?
-5. Which features in section 6 matter most to the first group of friends?
+- How will running costs be paid without adverts?
 
 ---
 
