@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ceao sketches</title>
-<!-- Phase 0 sketch. Pretend data only: nothing is saved or sent anywhere. Add ?try to the address to hide the sketch tools. -->
+<meta name="claude:search" content="Clickable sketches of Ceao, a small private social app for close friends. Join a circle, answer a daily question to unlock friends' answers, wave at posts to keep them, and browse the group album, at phone or computer width. An app prototype with invented people and data.">
+<!-- Phase 0 sketch. Pretend data only: nothing is saved or sent anywhere. Add ?try or #try to the address to hide the sketch tools. -->
 <style>
 :root{
   --bg:#e6eeff; --card:#fff; --ink:#1a1f4d; --soft:#555b85; --line:#c9d4f2;
@@ -356,7 +357,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.datas
  if(f==='edit'){const d=new FormData(e.target);if(blank(d.get('n'))){toast('Add a name.');return}people.me[0]=d.get('n').trim();bios.me=d.get('b').trim();$('#dlg').close();render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.d==='comm')A.comment(e.target.dataset.i)});
 $('#t-screen').innerHTML=Object.entries(NAMES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-if(new URLSearchParams(location.search).has('try')){$('#tools').hidden=true;document.body.classList.add('try')}
+if(new URLSearchParams(location.search).has('try')||location.hash==='#try'){$('#tools').hidden=true;document.body.classList.add('try')}
 if(innerWidth<=760)$('#tools').open=false;
 seed();render();
 </script>
