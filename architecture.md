@@ -4,7 +4,7 @@
 **Date:** 20 December 2026
 **Based on:** [problem-statement.md](problem-statement.md) and [daily-questions.md](daily-questions.md)
 **Covers:** how Ceao is put together, the rules it must enforce, and how it can grow
-**Does not cover:** dates, screen designs or code
+**Does not cover:** build order (see [implementation-plan.md](implementation-plan.md)), screen designs or code
 
 ---
 
@@ -121,7 +121,7 @@ Versions, licences and activity were checked on 20 December 2026.
 **Avoid:** copying code from AGPL projects such as the social media schedulers reviewed earlier, or building on MinIO, whose repository is now archived.
 
 ### Tried on this PC
-A short test on 20 December 2026 confirmed that PGlite 0.6.3 (PostgreSQL 19), pg-boss and sharp all run on this Windows computer without Docker or a PostgreSQL install. sharp removed the location data from a test photo. The three database rules in section 7 also ran correctly on PGlite, though not yet with several people acting at once. Better Auth, Drizzle, push and the hosting services have **not** been tried yet.
+A short test on 20 December 2026 confirmed that PGlite 0.6.3 (PostgreSQL 19), pg-boss and sharp all run on this Windows computer without Docker or a PostgreSQL install. sharp removed the location data from a test photo. The three database rules in section 7 also ran correctly on PGlite, though not yet with several people acting at once. Better Auth sign-up and sign-in also worked with Drizzle on PGlite. It stores session codes unhashed, but a code copied from the database was refused without its signature. Push and the hosting services have **not** been tried yet.
 
 ---
 
@@ -305,7 +305,7 @@ While locked, the server sends only who has answered:
 ```
 
 - No text, photo links, comments or previews are included, so there is nothing to uncover in the browser.
-- Live updates and push messages say "Maya answered", never what she said.
+- Live updates and push messages say "Maya answered", never the answer itself.
 - When the day closes, answers unlock for the whole circle, so missing a day isn't a punishment.
 
 ### 7.3 Goodbye and waves
@@ -424,7 +424,9 @@ The app uses ordinary web requests for reading and writing, plus one live connec
 |---|---|
 | `POST /api/v1/circles` | Create a circle |
 | `POST /api/v1/circles/:id/invites` | Make an invite link |
+| `GET /api/v1/invites/:token` | See the circle's name and who invited you |
 | `POST /api/v1/invites/:token/accept` | Join a circle |
+| `DELETE /api/v1/circles/:id/members/:profileId` | Leave, or remove a member |
 | `GET /api/v1/circles/:id/today` | Today's question, plus answers if unlocked |
 | `PUT /api/v1/circles/:id/next-question` | Choose tomorrow's question, if it is your turn |
 | `GET /api/v1/circles/:id/posts` | The circle's posts, newest first |
@@ -433,11 +435,15 @@ The app uses ordinary web requests for reading and writing, plus one live connec
 | `DELETE /api/v1/posts/:id` | Delete your own post |
 | `PUT` or `DELETE /api/v1/shares/:id/wave` | Wave, or take it back |
 | `GET` or `POST /api/v1/shares/:id/comments` | Read or add comments |
+| `DELETE /api/v1/comments/:id` | Delete a comment |
 | `POST /api/v1/media` | Ask to upload a photo |
+| `POST /api/v1/media/:id/complete` | Say the upload has finished |
 | `GET` or `PATCH /api/v1/me` | Your profile, theme and settings |
 | `GET /api/v1/notifications` | Your notifications |
+| `POST /api/v1/push-subscriptions` | Turn on push for this device |
 | `POST /api/v1/reports` | Report something |
 | `PUT` or `DELETE /api/v1/blocks/:profileId` | Block or unblock |
+| `PUT` or `DELETE /api/v1/mutes/:profileId` | Mute or unmute |
 | `POST /api/v1/me/export` | Download your data |
 | `DELETE /api/v1/me` | Delete your account |
 
@@ -499,7 +505,7 @@ The app uses ordinary web requests for reading and writing, plus one live connec
 | Harmful or huge uploads | Size limits, content checks, every photo re-encoded |
 | A locked answer leaking | Content left out of responses, live updates, push messages and logs |
 | Spam and abuse | Limits per person and per address |
-| A leaked database | Passwords, sessions and invite codes stored only in hashed form |
+| A leaked database | Passwords and invite codes are hashed. Sessions are signed with a secret kept outside the database, so a copied session can't be used |
 | Secrets published by mistake | The GitHub repository is public, so secrets live only in the host's settings, with secret scanning on |
 | Harmful dependencies | Locked versions, automatic update checks, few packages |
 
