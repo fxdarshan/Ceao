@@ -2,3 +2,7 @@ graft/
 graphify-out/
 node_modules/
 .env
+dist/
+.data/
+test-results/
+playwright-report/

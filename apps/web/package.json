@@ -1,0 +1,1 @@
+{"name":"@ceao/web","version":"0.0.0","private":true,"type":"module","dependencies":{"@ceao/shared":"^0.0.0","@ceao/themes":"^0.0.0","@tanstack/react-query":"^5.108.9","react":"^19.3.1","react-dom":"^19.3.1","react-router":"^8.5.5"}}

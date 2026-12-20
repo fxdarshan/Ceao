@@ -1,0 +1,1 @@
+{"name":"@ceao/server","version":"0.0.0","private":true,"type":"module","dependencies":{"@ceao/shared":"^0.0.0","@electric-sql/pglite":"^0.6.3","@fastify/static":"^11.0.0","drizzle-orm":"^0.45.4","fastify":"^5.12.10","pg":"^8.23.1","pg-boss":"^12.43.0","zod":"^4.6.7"}}
