@@ -1,6 +1,6 @@
 # Ceao: implementation plan
 
-**Status:** the Phase 0 sketches are approved, though friends haven't tried them yet; no app code has been written yet
+**Status:** Phases 0 and 1 are built. Friends haven't tried the sketches yet, and the three "Prove early" questions in Phase 1 are still open
 **Date:** 20 December 2026
 **Based on:** [problem-statement.md](problem-statement.md) and [architecture.md](architecture.md)
 **Covers:** what to build, in which order, and how we know each part works
@@ -124,17 +124,17 @@ flowchart TB
 **Goal:** a small, working skeleton, and proof that the untested tools do what we need.
 
 **Build**
-- [ ] The folder structure from section 5 of the architecture: `apps/web`, `apps/server`, `packages/shared`, `packages/themes`, `content`
-- [ ] The server, with a health check that tests the database and job queue
-- [ ] PGlite for local data, with numbered database migrations
-- [ ] Background jobs with pg-boss, using its official PGlite support
-- [ ] A **controllable clock**, so tests can jump to midnight, or to a clock-change day. The database and the job tool must follow it too, through `app_now()` and pg-boss's own test clock
-- [ ] Replaceable connectors for photos, email and push. On this PC, photos go to a folder and emails print to the screen
-- [ ] An empty app that opens in the browser and talks to the server
-- [ ] Theme values in place from the first button, with one theme
-- [ ] Text kept in a language file from the first screen
-- [ ] Checks on GitHub: types, tests, build, real PostgreSQL, secret scanning and dependency updates
-- [ ] The policy module, plus a test that **fails if any route has no permission test**
+- [x] The folder structure from section 5 of the architecture: `apps/web`, `apps/server`, `packages/shared`, `packages/themes`, `content`
+- [x] The server, with a health check that tests the database and job queue
+- [x] PGlite for local data, with numbered database migrations
+- [x] Background jobs with pg-boss, using its official PGlite support
+- [x] A **controllable clock**, so tests can jump to midnight, or to a clock-change day. The database and the job tool must follow it too, through `app_now()` and pg-boss's own test clock
+- [x] Replaceable connectors for photos, email and push. On this PC, photos go to a folder and emails print to the screen
+- [x] An empty app that opens in the browser and talks to the server
+- [x] Theme values in place from the first button, with one theme
+- [x] Text kept in a language file from the first screen
+- [x] Checks on GitHub: types, tests, build, real PostgreSQL, secret scanning and dependency updates
+- [x] The policy module, plus a test that **fails if any route has no permission test**
 
 **Prove early**
 
